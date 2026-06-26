@@ -181,16 +181,3 @@ Key Python packages:
 See `requirements.txt` for the full dependency list.
 
 ---
-
-## 💡 Suggested Improvements
-
-- add a dataset download / preprocessing script for CIFAR-100
-- support configurable prompt selection through CLI args
-- export additional robustness metrics such as AUC of severity curves
-- include a model comparison mode with alternative CLIP backbones
-
----
-
-## 📞 Contact
-
-This README was generated for the Zero-Shot Image Classification research project in the repository.
