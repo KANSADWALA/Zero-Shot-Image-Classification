@@ -376,6 +376,7 @@ def plot_prompt_resilience(df_robust, save_dir):
       • Percentile lines (25th / 75th)
     Returns: pd.Series sorted ascending.
     """
+    df_robust = df_robust[df_robust["prompt"] != "linear_probe"].copy()
     pr = (df_robust.groupby("prompt")["robustness_drop_top1"]
           .mean().sort_values())
     n  = len(pr)
@@ -1229,17 +1230,6 @@ def plot_clean_vs_corrupted_scatter(df_robust, save_dir):
                     color=P["coral"] if drop > 0.15 else TC_MID,
                     fontweight="bold")
 
-    # Category colour strips on left of y-axis
-    # for i, corr in enumerate(pivot.index):
-    #     cat   = CORRUPTION_CATEGORIES.get(corr, "Other")
-    #     color = CATEGORY_PALETTE.get(cat, "#CCC")
-    #     ax.annotate("",
-    #         xy=(-0.18, 1 - (i + 0.5) / len(pivot)),
-    #         xycoords="axes fraction",
-    #         xytext=(-0.26, 1 - (i + 0.5) / len(pivot)),
-    #         textcoords="axes fraction",
-    #         arrowprops=dict(arrowstyle="-", color=color, lw=5))
-
     ax.set_yticklabels([c.replace("_", " ").title() for c in pivot.index],
                        rotation=0, fontsize=9.5)
     ax.set_xticklabels([f"Severity {s}" for s in pivot.columns],
@@ -1248,14 +1238,6 @@ def plot_clean_vs_corrupted_scatter(df_robust, save_dir):
     _title(ax, "Corrupted Accuracy Heatmap  ·  ↓ = drop from clean baseline", size=13)
     ax.set_xlabel("Severity Level", fontsize=10.5, color=TC_MID)
     ax.set_ylabel("Corruption Type", fontsize=10.5, color=TC_MID)
-
-    # Category legend
-    # cat_patches = [mpatches.Patch(color=v, label=k, alpha=0.88)
-    #                for k, v in CATEGORY_PALETTE.items() if k != "Other"]
-    # ax.legend(handles=cat_patches, loc="lower center",
-    #           bbox_to_anchor=(0.5, -0.22), ncol=5,
-    #           fontsize=8, title="Category", title_fontsize=9,
-    #           framealpha=0.93)
 
     fig.text(0.5, -0.04,
              f"Clean baseline = {baseline:.4f}  ·  "
@@ -1340,119 +1322,6 @@ def plot_clean_vs_corrupted_scatter(df_robust, save_dir):
              ha="center", fontsize=8.5, color=TC_LIGHT, style="italic")
     _watermark(fig)
     _save(fig, os.path.join(save_dir, "scatter_corruption_summary.png"))
-
-
-
-# def plot_clean_vs_corrupted_scatter(df_robust, save_dir):
-#     df         = df_robust.copy()
-#     corruptions= df["corruption"].unique()
-#     severities = sorted(df["severity"].unique())
-#     palette    = {c: _cat_color(c) for c in corruptions}
-#     pad        = 0.02
-#     x_lo = df["clean_top1"].min() - pad
-#     x_hi = df["clean_top1"].max() + pad
-#     y_lo = df["corrupted_top1"].min() - pad
-#     y_hi = df["corrupted_top1"].max() + pad
-
-#     # ── Plot A: Clean vs Corrupted by CORRUPTION TYPE ─────────────────────
-#     fig, ax = plt.subplots(figsize=(10, 8))
-#     _apply_theme(fig, ax)
-#     for corr in corruptions:
-#         pts = df[df["corruption"] == corr]
-#         ax.scatter(pts["clean_top1"], pts["corrupted_top1"],
-#                    color=palette[corr], s=50, alpha=0.72,
-#                    edgecolors="white", linewidths=0.4, zorder=4,
-#                    label=corr.replace("_", " ").title())
-#     lo = min(x_lo, y_lo); hi = max(x_hi, y_hi)
-#     ax.plot([lo, hi], [lo, hi], "--", lw=1.2, color="#777", alpha=0.8, label="No degradation")
-#     ax.fill_between([lo, hi], [lo, hi], [lo, lo], alpha=0.05, color=P["coral"])
-#     ax.text(0.72, 0.08, "← Performance loss zone", fontsize=8.5,
-#             color=P["coral"], alpha=0.75, transform=ax.transAxes)
-#     ax.set_xlim(x_lo, x_hi); ax.set_ylim(y_lo, y_hi)
-#     ax.xaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
-#     ax.yaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
-#     _xlabel(ax, "Clean Top-1 Accuracy (%)"); _ylabel(ax, "Corrupted Top-1 Accuracy (%)")
-#     _title(ax, "Clean vs Corrupted — Coloured by Corruption Type", size=13)
-#     ax.legend(ncol=2, fontsize=8.5, loc="upper left",
-#               title="Corruption type", title_fontsize=9, framealpha=0.93)
-#     _stat_box(ax, [
-#         f"  Mean drop : {(df['clean_top1']-df['corrupted_top1']).mean():.4f}",
-#         f"  Max drop  : {(df['clean_top1']-df['corrupted_top1']).max():.4f}",
-#         f"  n points  : {len(df)}",
-#     ])
-#     _watermark(fig)
-#     _save(fig, os.path.join(save_dir, "scatter_by_corruption.png"))
-
-#     # ── Plot B: Clean vs Corrupted by SEVERITY ────────────────────────────
-#     fig, ax = plt.subplots(figsize=(10, 8))
-#     _apply_theme(fig, ax)
-#     sev_labels = {1: "Low (Sev 1)", 3: "Medium (Sev 3)", 5: "High (Sev 5)"}
-#     for sev in severities:
-#         pts = df[df["severity"] == sev]
-#         ax.scatter(pts["clean_top1"], pts["corrupted_top1"],
-#                    color=SEV_COLORS.get(sev, P["blue"]),
-#                    marker=SEV_MARKERS.get(sev, "o"),
-#                    s=55, alpha=0.75, edgecolors="white", linewidths=0.4,
-#                    zorder=4, label=sev_labels.get(sev, f"Sev {sev}"))
-#     ax.plot([lo, hi], [lo, hi], "--", lw=1.2, color="#777", alpha=0.8, label="No degradation")
-#     ax.fill_between([lo, hi], [lo, hi], [lo, lo], alpha=0.05, color=P["coral"])
-#     # Mean drop arrows per severity — spread horizontally
-#     for idx, sev in enumerate(severities):
-#         sub = df[df["severity"] == sev]
-#         mc  = sub["clean_top1"].mean()
-#         mcp = sub["corrupted_top1"].mean()
-#         x_pos = mc + idx * 0.005
-#         ax.annotate("", xy=(x_pos, mcp), xytext=(x_pos, mc),
-#                     arrowprops=dict(arrowstyle="->",
-#                                    color=SEV_COLORS.get(sev, P["blue"]), lw=2.0))
-#         ax.text(x_pos + 0.004, (mc + mcp) / 2,
-#                 f"Sev {sev}  ↓{mc - mcp:.3f}",
-#                 fontsize=8, color=SEV_COLORS.get(sev, P["blue"]), va="center")
-#     ax.set_xlim(x_lo, x_hi); ax.set_ylim(y_lo, y_hi)
-#     ax.xaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
-#     ax.yaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
-#     _xlabel(ax, "Clean Top-1 Accuracy (%)"); _ylabel(ax, "Corrupted Top-1 Accuracy (%)")
-#     _title(ax, "Clean vs Corrupted — Coloured by Severity Level", size=13)
-#     ax.legend(ncol=1, fontsize=9, loc="upper left",
-#               title="Severity", title_fontsize=9, framealpha=0.93)
-#     _stat_box(ax, [
-#         f"  Sev 1 mean drop : {(df[df['severity']==1]['clean_top1']-df[df['severity']==1]['corrupted_top1']).mean():.4f}",
-#         f"  Sev 3 mean drop : {(df[df['severity']==3]['clean_top1']-df[df['severity']==3]['corrupted_top1']).mean():.4f}",
-#         f"  Sev 5 mean drop : {(df[df['severity']==5]['clean_top1']-df[df['severity']==5]['corrupted_top1']).mean():.4f}",
-#     ])
-#     _watermark(fig)
-#     _save(fig, os.path.join(save_dir, "scatter_by_severity.png"))
-
-#     # ── Plot C: Mean corrupted accuracy per corruption (summary bar) ──────
-#     fig, ax = plt.subplots(figsize=(11, 6))
-#     _apply_theme(fig, ax)
-#     corr_summary = (df.groupby("corruption")
-#                     .agg(mean_clean=("clean_top1", "mean"),
-#                          mean_corrupted=("corrupted_top1", "mean"),
-#                          mean_drop=("robustness_drop_top1", "mean"))
-#                     .sort_values("mean_drop", ascending=False)
-#                     .reset_index())
-#     x = np.arange(len(corr_summary))
-#     bars = ax.bar(x, corr_summary["mean_corrupted"],
-#                   color=[palette[c] for c in corr_summary["corruption"]],
-#                   edgecolor="none", width=0.55, zorder=3)
-#     ax.axhline(corr_summary["mean_clean"].mean(), ls="--", lw=1.5,
-#                color=P["coral"], label=f"Clean baseline ({corr_summary['mean_clean'].mean():.3f})")
-#     for i, (bar, row) in enumerate(zip(bars, corr_summary.itertuples())):
-#         ax.text(bar.get_x() + bar.get_width() / 2,
-#                 bar.get_height() + 0.005,
-#                 f"{row.mean_corrupted:.3f}\n(↓{row.mean_drop:.3f})",
-#                 ha="center", va="bottom", fontsize=8, fontweight="bold", color=TC_DARK)
-#     ax.set_xticks(x)
-#     ax.set_xticklabels([c.replace("_", "\n") for c in corr_summary["corruption"]],
-#                        fontsize=9, color=TC_MID)
-#     ax.set_ylim(0, corr_summary["mean_clean"].mean() + 0.12)
-#     ax.yaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
-#     _ylabel(ax, "Mean Corrupted Top-1 Accuracy (%)")
-#     _title(ax, "Mean Accuracy per Corruption Type  ·  Sorted by Impact (worst first)", size=13)
-#     ax.legend(fontsize=9, loc="lower right")
-#     _watermark(fig)
-#     _save(fig, os.path.join(save_dir, "scatter_corruption_summary.png"))
 
 
 # ═══════════════════════════════════════════════════════════════════════════

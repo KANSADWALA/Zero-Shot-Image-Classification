@@ -1,0 +1,55 @@
+{
+  "execution_info": {
+    "total_time_minutes": 99.81697916984558,
+    "adaptive_mode": false,
+    "force_full_evaluation": true,
+    "templates_tested": 13,
+    "corruptions_tested": 9,
+    "images_per_test": 3000
+  },
+  "optimization_settings": {
+    "batch_size": 64,
+    "max_workers": 4,
+    "device": "cuda",
+    "mixed_precision": true
+  },
+  "dataset_info": {
+    "name": "cifar-100-python",
+    "num_classes": 100,
+    "train_samples": 40000,
+    "val_samples": 10000,
+    "test_samples": 10000,
+    "eval_samples_used": 3000
+  },
+  "best_clean_performance": {
+    "prompt": "a black and white photo of a {}",
+    "top1_accuracy": 0.6673333333333333,
+    "top5_accuracy": 0.8893333333333333
+  },
+  "robustness_analysis": {
+    "most_robust_prompt": "a close-up photo of a {}",
+    "avg_robustness_drop": 0.3518306878306879,
+    "tested_corruptions": [
+      "gaussian_blur",
+      "motion_blur",
+      "gaussian_noise",
+      "salt_pepper_noise",
+      "random_occlusion",
+      "cutout",
+      "brightness",
+      "contrast",
+      "jpeg"
+    ]
+  },
+  "corruption_ranking": {
+    "contrast": 0.1226904761904762,
+    "salt_pepper_noise": 0.23773015873015874,
+    "jpeg": 0.24475396825396828,
+    "brightness": 0.29745238095238097,
+    "random_occlusion": 0.4111031746031746,
+    "cutout": 0.4260555555555555,
+    "motion_blur": 0.4492936507936508,
+    "gaussian_blur": 0.4549047619047619,
+    "gaussian_noise": 0.5224920634920635
+  }
+}

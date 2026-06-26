@@ -1,0 +1,14 @@
+prompt,top1,top5
+a photo of a {},0.651,0.881667
+a blurry image of a {},0.656667,0.887667
+a microscopic image of a {},0.626667,0.86
+a high resolution image of a {},0.647667,0.870667
+a low-light photo of a {},0.665,0.899
+a close-up photo of a {},0.647,0.870667
+a cropped image of a {},0.645333,0.872667
+a bright photo of a {},0.617,0.862667
+a black and white photo of a {},0.667333,0.889333
+a realistic photo of a {},0.65,0.877667
+a wild {} in its natural habitat,0.605667,0.797667
+a {} photographed outdoors,0.642,0.865
+a painting of a {},0.635,0.876667

@@ -1,5 +1,6 @@
 import os
 import torch
+import numpy as np
 import multiprocessing as mp
 import albumentations as A
 
@@ -56,29 +57,27 @@ PROMPT_TEMPLATES = [
     "a painting of a {}",
 ]
 
-# Corruption types from PDF
+# Corruption types
 CORRUPTIONS = {
     # Blur
-    "gaussian_blur": lambda s: A.GaussianBlur(blur_limit=(1 + s*2, 3 + s*2), p=1.0),
-    "motion_blur": lambda s: A.MotionBlur(blur_limit=3 + s*2, p=1.0),
-    
-    # Noise
-    "gaussian_noise": lambda s: A.GaussNoise(var_limit=(10*(s**2), 30*(s**2)), p=1.0),
-    "salt_pepper_noise": lambda s: A.Compose([
-        A.CoarseDropout(max_holes=s*20, max_height=1, max_width=1, fill_value=0, p=0.5),
-        A.CoarseDropout(max_holes=s*20, max_height=1, max_width=1, fill_value=255, p=0.5),
-    ]),
-    
-    # Occlusion - Fixed the cutout corruption
-    "random_occlusion": lambda s: A.CoarseDropout(max_holes=1+s, max_height=16*s, max_width=16*s, p=1.0),
-    "cutout": lambda s: A.CoarseDropout(max_holes=s, max_height=16*s, max_width=16*s, p=1.0, fill_value=0),
-    
-    # Lighting
-    "brightness": lambda s: A.RandomBrightnessContrast(brightness_limit=0.1*s, contrast_limit=0.0, p=1.0),
-    "contrast": lambda s: A.RandomBrightnessContrast(brightness_limit=0.0, contrast_limit=0.1*s, p=1.0),
-    
-    # Compression
-    "jpeg": lambda s: A.ImageCompression(quality_lower=100 - 15*s, quality_upper=100 - 10*s, p=1.0),
-}
+    "gaussian_blur": lambda s: A.GaussianBlur(blur_limit=(3 + s*4, 5 + s*4), p=1.0),
+    "motion_blur": lambda s: A.MotionBlur(blur_limit=(3 + s*2, 5 + s*2), p=1.0),
 
-SEVERITY_LEVELS = [1, 3, 5] #SEVERITY_LEVELS = [1, 2, 3, 4, 5]  # Using ImageNet-C levels as specified
+    # Noise
+    "gaussian_noise": lambda s: A.GaussNoise(std_range=(s*0.04, s*0.08), p=1.0),
+    "salt_pepper_noise": lambda s: A.CoarseDropout(num_holes_range=(s*10, s*20), hole_height_range=(1,1), hole_width_range=(1,1), p=1.0),
+
+    # Occlusion
+    "random_occlusion": lambda s: A.CoarseDropout(num_holes_range=(1, 1+s), hole_height_range=(max(1,4*s), max(2,8*s)), hole_width_range=(max(1,4*s), max(2,8*s)), p=1.0),
+    "cutout": lambda s: A.CoarseDropout(num_holes_range=(s, s), hole_height_range=(4*s, 8*s), hole_width_range=(4*s, 8*s), p=1.0),
+
+    # Lighting/Photometric
+    "brightness": lambda s: A.RandomBrightnessContrast(brightness_limit=(s*0.1, s*0.2), contrast_limit=(0, 0), p=1.0),
+    "contrast":   lambda s: A.RandomBrightnessContrast(brightness_limit=(0, 0), contrast_limit=(s*0.1, s*0.2), p=1.0),
+
+    # Compression
+    "jpeg": lambda s: A.ImageCompression(quality_range=(100 - 15*s, 100 - 10*s), p=1.0),
+    }
+
+#SEVERITY_LEVELS = [1, 2, 3, 4, 5]  # Original severity levels from ImageNet-C;
+SEVERITY_LEVELS = [1, 3, 5] 

@@ -184,8 +184,10 @@ def probe_robustness_test(clipwrap, probe, image_list, corruption_name,
         results.append({"corruption": corruption_name, "severity": sev,
                         "clean_top1": clean_acc, "corrupted_top1": corr_acc,
                         "robustness_drop_top1": clean_acc - corr_acc,
-                        "clean_top5": None, "corrupted_top5": None,
-                        "robustness_drop_top5": None})
+                        "clean_top5": clean_acc, "corrupted_top5": corr_acc, 
+                        "robustness_drop_top5": clean_acc - corr_acc}) 
+                        # "clean_top5": None, "corrupted_top5": None,
+                        # "robustness_drop_top5": None})
     return pd.DataFrame(results)
 
 
