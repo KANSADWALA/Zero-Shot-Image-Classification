@@ -19,6 +19,29 @@ Key features:
 
 ---
 
+## 📊 Results
+
+Top-1 accuracy on the 10,000 CIFAR-100 test images. The two corruption columns are the mean over all corruptions and severities. The other models listed in `config.py` have not been run yet.
+
+| Model | Classifier | Clean | CIFAR-100-C | Custom suite |
+|---|---|---|---|---|
+| ViT-B/32 | "a photo of a {}" | 64.2% | 43.5% | 45.0% |
+| ViT-B/32 | Ensemble of 13 study templates | 64.7% | 44.4% | 46.0% |
+| ViT-B/32 | Ensemble of 80 CLIP templates | 65.3% | 44.8% | 46.6% |
+| ViT-B/32 | Linear probe (`C` = 100) | 79.0% | 54.1% | 55.7% |
+| ViT-B/16 | "a photo of a {}" | 68.0% | 47.9% | 49.4% |
+| ViT-B/16 | Ensemble of 13 study templates | 68.5% | 48.9% | 50.8% |
+| ViT-B/16 | Ensemble of 80 CLIP templates | 68.4% | 49.3% | 51.1% |
+| ViT-B/16 | Linear probe (`C` = 100) | 81.6% | 57.7% | 58.7% |
+
+- The linear probe is the most accurate overall, but it loses more accuracy under corruption than the zero-shot prompts do.
+- The 80-template ensemble is the best zero-shot option under corruption for both models.
+- The probe's lead shrinks most on noise and glass blur. On ViT-B/32 it falls behind "a photo of a {}" on impulse noise from severity 3 up.
+
+![Model comparison](results_zero_shot_research/model_comparison.png)
+
+---
+
 ## 📁 Repository Structure
 
 - `main.py` — Full pipeline: every model, both corruption suites, reports and figures
@@ -55,12 +78,12 @@ python main.py
 
 This will, for every model in `MODEL_NAMES`:
 1. prepare CIFAR-100 (first run) and download CIFAR-100-C (first run, about 2.9 GB, resumable),
-2. fit the linear probe on the train split,
+2. fit the linear probe on the train split and choose its `C` on the validation split,
 3. evaluate all prompts, ensembles and the probe on the clean test images,
 4. run both corruption suites, scoring everything on identical corrupted images,
 5. write CSVs, figures, summary JSON and significance tests.
 
-A finished model/suite is skipped on the next run, so an interrupted run can simply be started again. Set `FORCE_RERUN = True` in `config.py` to recompute.
+A finished model/suite is skipped on the next run, so an interrupted run can simply be started again. Image embeddings are cached in `data/embeddings/`; delete that folder if you change the data or preprocessing. Set `FORCE_RERUN = True` in `config.py` to recompute.
 
 The full study is a multi-hour run. To shorten it, comment out entries in `MODEL_NAMES`, set `RUN_CUSTOM_SUITE = False`, or set `EVAL_SAMPLES_PER_CLASS` to an integer.
 
@@ -71,7 +94,7 @@ python stats_tests.py                 # re-run significance tests for every resu
 python model_comparison.py            # rebuild the cross-model tables and figure
 python severity_calibration.py        # PSNR/SSIM of the custom suite
 python run_visualize.py --results_dir "results_zero_shot_research/<model>/cifar100c"
-streamlit run UI.py                   # set the results directory in the sidebar
+streamlit run UI.py                   # opens the ViT-B/32 results; change the folder in the sidebar
 ```
 
 ---
@@ -83,9 +106,11 @@ results_zero_shot_research/
   model_comparison.csv            key classifiers per model and suite, with 95% CIs
   model_comparison_overview.csv   prompt spread vs corruption spread per model and suite
   model_comparison.png
+  severity_calibration.csv/.png   PSNR and SSIM per custom corruption and severity
   <model>/                        custom corruption suite
     clean_performance.csv         clean Top-1/Top-5 per prompt and ensemble (+ CI)
     linear_probe_clean_performance.csv
+    linear_probe_tuning.csv       validation accuracy for each probe C
     robustness_results.csv        per corruption x severity x prompt (+ CIs)
     prompt_summary.csv            clean, mean corrupted, mean and relative drop (+ CIs)
     stats_*.csv, stats_summary.json
