@@ -6,158 +6,115 @@ A research-oriented project for evaluating CLIP zero-shot performance on CIFAR-1
 
 ## 🚀 Project Overview
 
-This repository implements a complete zero-shot robustness pipeline for vision-language models using CLIP-style prompt templates and CIFAR-100 image data.
+This repository benchmarks how prompt wording and image corruption affect zero-shot CLIP classification on CIFAR-100, across several backbones, and compares zero-shot CLIP with a supervised linear probe on the same features.
 
 Key features:
-- Zero-shot classification across 13 hand-crafted prompt templates
-- Clean performance evaluation with Top-1 and Top-5 metrics
-- Robustness testing on common corruptions such as blur, noise, occlusion, lighting, and compression
-- Adaptive evaluation strategies and progressive corruption testing
-- Linear probe baseline comparison on CLIP image embeddings
-- Visualization dashboard generation via Streamlit
+- Several CLIP backbones evaluated in one run (`MODEL_NAMES` in `config.py`)
+- 13 hand-crafted prompt templates plus two prompt ensembles (the 13 study templates, and the 80 CLIP ImageNet templates)
+- Evaluation on the full 10,000-image CIFAR-100 test split
+- Two corruption suites at five severities: **CIFAR-100-C** (downloaded automatically) and a custom albumentations suite
+- Linear probe baseline on CLIP image embeddings
+- 95% bootstrap confidence intervals and paired significance tests
+- Publication-style figures and a Streamlit dashboard
 
 ---
 
 ## 📁 Repository Structure
 
-- `main.py` — Primary evaluation pipeline for dataset setup, CLIP inference, robustness testing, and report generation
-- `run_visualize.py` — Standalone script to regenerate plots from saved CSV results
-- `UI.py` — Streamlit dashboard for viewing saved visualizations and results
-- `config.py` — Dataset and experiment configuration, prompt templates, corruption definitions
-- `data_loader.py` — Efficient dataset loading, corruption application, and data batching
-- `clip_wrapper.py` — CLIP model wrapper with image/text embedding caching and optimization
-- `zeroshot_eval.py` — Zero-shot evaluation and corruption robustness evaluation utilities
-- `analysis.py` — Prompt resilience analysis, adaptive testing logic, and report generation helpers
-- `visualization/` — Plot generation modules and visualization helpers
-- `results_zero_shot_research/` — Default output folder for CSV results and saved PNG visualizations
-
----
-
-## 🧠 What This Project Evaluates
-
-1. **Zero-Shot Prompt Performance**
-   - Evaluates how different prompt templates affect CLIP accuracy on CIFAR-100.
-   - Computes clean Top-1 and Top-5 accuracy for every prompt.
-
-2. **Robustness to Corruptions**
-   - Applies image corruptions at multiple severity levels.
-   - Measures accuracy drop from clean baseline for each prompt.
-   - Includes blur, noise, occlusion, lighting shifts, and JPEG compression.
-
-3. **Linear Probe Baseline**
-   - Trains a logistic regression probe on CLIP image features.
-   - Compares the probe to zero-shot CLIP performance under clean and corrupted conditions.
-
-4. **Visual Analysis**
-   - Generates high-quality plots for prompt ranking, resilience heatmaps, severity curves, and probe comparisons.
-   - Visualizations are produced from saved CSV outputs so GPU-intensive inference does not need to be rerun.
+- `main.py` — Full pipeline: every model, both corruption suites, reports and figures
+- `config.py` — Models, prompts, ensembles, corruptions, evaluation and run settings
+- `cifar100c.py` — Automatic download and loading of CIFAR-100-C
+- `clip_wrapper.py` — CLIP model wrapper (image/text embeddings, text cache, threaded preprocessing)
+- `data_setup.py` / `data_loader.py` — CIFAR-100 preparation, datasets, seeded corruptions
+- `zeroshot_eval.py` — Embedding extraction, prompt classifiers and ensembles, linear probe, robustness suite, bootstrap intervals
+- `analysis.py` — Resilience report builder
+- `stats_tests.py` — Paired significance tests (Wilcoxon, Friedman) with Holm correction
+- `model_comparison.py` — Cross-model tables and figure
+- `severity_calibration.py` — PSNR/SSIM per custom corruption and severity
+- `run_visualize.py` — Regenerate the figures of one results folder from its CSVs
+- `UI.py` — Streamlit dashboard
+- `visualization/` — Plot generation modules
 
 ---
 
 ## 🔧 Installation
 
-Recommended Python environment: `3.11+` with GPU support for best performance.
-
-Install dependencies:
+Recommended Python environment: `3.11+` with a CUDA GPU.
 
 ```bash
 pip install -r requirements.txt
 ```
 
-If you do not have a GPU, the project will run on CPU, but inference and robustness testing may be slower.
-
 ---
 
-## 📦 Dataset Setup
-
-The repository expects CIFAR-100 image data organized in a directory structure like:
-
-```text
-cifar-100-python_processed/
-  train/<class_name>/*.png
-  val/<class_name>/*.png
-  test/<class_name>/*.png
-```
-
-By default, `config.py` uses:
-
-- `TRAIN_DIR = cifar-100-python_processed/train`
-- `VAL_DIR = cifar-100-python_processed/val`
-- `TEST_DIR = cifar-100-python_processed/test`
-
-The output directory for results is:
-
-- `results_zero_shot_research/`
-
----
-
-## ▶️ Running the Full Evaluation Pipeline
-
-From the repository root:
+## ▶️ Running the Study
 
 ```bash
 python main.py
 ```
 
-This will:
-- initialize CLIP
-- load CIFAR-100 validation and test images
-- compute zero-shot performance for prompt templates
-- run robustness tests on selected corruptions
-- save results as CSV files
-- generate visualization PNG files
+This will, for every model in `MODEL_NAMES`:
+1. prepare CIFAR-100 (first run) and download CIFAR-100-C (first run, about 2.9 GB, resumable),
+2. fit the linear probe on the train split,
+3. evaluate all prompts, ensembles and the probe on the clean test images,
+4. run both corruption suites, scoring everything on identical corrupted images,
+5. write CSVs, figures, summary JSON and significance tests.
 
----
+A finished model/suite is skipped on the next run, so an interrupted run can simply be started again. Set `FORCE_RERUN = True` in `config.py` to recompute.
 
-## 📊 Generate Visualizations Only
+The full study is a multi-hour run. To shorten it, comment out entries in `MODEL_NAMES`, set `RUN_CUSTOM_SUITE = False`, or set `EVAL_SAMPLES_PER_CLASS` to an integer.
 
-If you already have `clean_performance.csv` and `robustness_results.csv`, run:
-
-```bash
-python run_visualize.py
-```
-
-Optional arguments:
+Other scripts (no GPU needed):
 
 ```bash
-python run_visualize.py --results_dir my_results --out_dir my_plots
-python run_visualize.py --clean path/to/clean_performance.csv --robust path/to/robustness_results.csv
-python run_visualize.py --no_robust
+python stats_tests.py                 # re-run significance tests for every results folder
+python model_comparison.py            # rebuild the cross-model tables and figure
+python severity_calibration.py        # PSNR/SSIM of the custom suite
+python run_visualize.py --results_dir "results_zero_shot_research/<model>/cifar100c"
+streamlit run UI.py                   # set the results directory in the sidebar
 ```
 
 ---
 
-## 🌐 Launch the Dashboard
+## 🧪 Outputs
 
-Open the Streamlit dashboard with:
-
-```bash
-streamlit run UI.py
+```text
+results_zero_shot_research/
+  model_comparison.csv            key classifiers per model and suite, with 95% CIs
+  model_comparison_overview.csv   prompt spread vs corruption spread per model and suite
+  model_comparison.png
+  <model>/                        custom corruption suite
+    clean_performance.csv         clean Top-1/Top-5 per prompt and ensemble (+ CI)
+    linear_probe_clean_performance.csv
+    robustness_results.csv        per corruption x severity x prompt (+ CIs)
+    prompt_summary.csv            clean, mean corrupted, mean and relative drop (+ CIs)
+    stats_*.csv, stats_summary.json
+    standard_summary.json, standard_comprehensive_resilience_analysis.json
+    *.png
+    cifar100c/                    the same files for CIFAR-100-C
 ```
 
-The dashboard displays saved plots and summary metrics from `results_zero_shot_research/`.
+`<model>` is the model id with `/` replaced by `_`.
 
 ---
 
-## 🧪 Expected Outputs
+## 🔬 Evaluation Protocol
 
-The pipeline produces these key result files:
-
-- `results_zero_shot_research/clean_performance.csv`
-- `results_zero_shot_research/robustness_results.csv`
-- `results_zero_shot_research/clean_baseline_cache.csv`
-- `results_zero_shot_research/linear_probe_clean_performance.csv`
-- `results_zero_shot_research/*.png`
-- `results_zero_shot_research/standard_summary.json`
-- `results_zero_shot_research/standard_comprehensive_resilience_analysis.json`
+- **Evaluation set** — the full CIFAR-100 test split (10,000 images) by default. `EVAL_SPLIT` and `EVAL_SAMPLES_PER_CLASS` in `config.py` select a different split or a seeded class-balanced subset for the custom suite. CIFAR-100-C always uses the full test split. The linear probe is trained on the train split, with its regularisation strength `C` chosen on the validation split.
+- **Prompts** — class names are inserted with underscores written as spaces (`pickup truck`). Rows named `ensemble: ...` average the text embeddings of all their templates.
+- **CIFAR-100-C** — the 15 standard corruptions at severities 1–5 (`CIFAR100C_INCLUDE_EXTRA = True` adds the 4 extra ones). Clean and corrupted images are paired by test index; the labels are checked against the local test split before the run.
+- **Custom suite** (albumentations, applied to the 32×32 image before CLIP preprocessing, severities 1–5): `gaussian_blur`, `motion_blur`, `gaussian_noise`, `salt_pepper_noise`, `random_occlusion`, `cutout`, `brightness` (brighter), `contrast` (lower), `jpeg`. Each severity uses one fixed value (`CORRUPTION_LEVELS` in `config.py`).
+- **Shared corrupted images** — each corruption and severity is generated once with a fixed seed and encoded once; all prompts, ensembles and the probe are scored on those embeddings.
+- **Confidence intervals** — 95% percentile bootstrap over images (`N_BOOTSTRAP` resamples), paired for accuracy drops.
+- **Statistics** — prompt- and corruption-level numbers use zero-shot rows only (single templates and ensembles). The linear probe is reported separately and in the CLIP-vs-probe comparisons.
+- **Reproducibility** — one `SEED` in `config.py`; two runs produce identical CSVs.
 
 ---
 
 ## 📝 Notes
 
-- `main.py` includes adaptive evaluation logic to reduce GPU cost when needed.
-- Prompt templates are defined in `config.py` and include descriptive and dataset-specific variations.
-- Corruptions are implemented using `albumentations` and support severity scaling.
+- Models are loaded through Hugging Face `transformers` (`CLIPModel`), in half precision on GPU. Any CLIP checkpoint in that format can be added to `MODEL_NAMES`.
+- `drop` (clean minus corrupted accuracy) favours prompts that start lower. Read it together with the absolute corrupted accuracy in `prompt_summary.csv`.
 
 ---
 
@@ -167,11 +124,12 @@ Key Python packages:
 
 - `torch`
 - `transformers`
-- `open_clip_torch`
 - `albumentations`
 - `pandas`
 - `numpy`
 - `scikit-learn`
+- `scikit-image`
+- `scipy`
 - `matplotlib`
 - `seaborn`
 - `streamlit`

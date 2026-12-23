@@ -1,0 +1,106 @@
+prompt_1,prompt_2,mean_drop_1,mean_drop_2,n_conditions,wilcoxon_stat,p_value,cohens_d,cohens_dz,p_holm,significant_p05,significant_holm_p05
+a black and white photo of a {},a blurry image of a {},0.198962,0.186873,45,5.0,0.0,0.0909,1.3032,1e-06,True,True
+a black and white photo of a {},a low-light photo of a {},0.198962,0.190131,45,13.0,0.0,0.0662,1.3151,2e-06,True,True
+a black and white photo of a {},a painting of a {},0.198962,0.189053,45,5.0,0.0,0.075,1.7301,1e-06,True,True
+a blurry image of a {},a bright photo of a {},0.186873,0.195116,45,30.0,0.0,-0.0617,-0.7975,0.0,True,True
+a black and white photo of a {},ensemble: 13 study templates,0.198962,0.18666,45,0.0,0.0,0.0926,1.596,1e-06,True,True
+a black and white photo of a {},a wild {} in its natural habitat,0.198962,0.182653,45,90.0,0.0,0.1274,0.9765,1.1e-05,True,True
+a black and white photo of a {},a realistic photo of a {},0.198962,0.190131,45,69.0,0.0,0.0667,0.9702,1e-06,True,True
+a black and white photo of a {},a photo of a {},0.198962,0.191491,45,45.0,0.0,0.056,1.0026,0.0,True,True
+a black and white photo of a {},ensemble: 80 CLIP templates,0.198962,0.187224,45,11.0,0.0,0.0884,1.2344,0.0,True,True
+a close-up photo of a {},a wild {} in its natural habitat,0.192762,0.182653,45,63.0,0.0,0.0809,1.0896,1e-06,True,True
+a bright photo of a {},ensemble: 13 study templates,0.195116,0.18666,45,48.5,0.0,0.0634,0.8758,1.1e-05,True,True
+a bright photo of a {},ensemble: 80 CLIP templates,0.195116,0.187224,45,55.5,0.0,0.0592,0.6934,1.7e-05,True,True
+a {} photographed outdoors,ensemble: 13 study templates,0.195487,0.18666,45,59.0,0.0,0.0672,0.9387,2e-05,True,True
+a photo of a {},ensemble: 13 study templates,0.191491,0.18666,45,8.0,0.0,0.0365,1.2818,1e-06,True,True
+a microscopic image of a {},a wild {} in its natural habitat,0.196824,0.182653,45,18.0,0.0,0.1165,1.0663,0.0,True,True
+a high resolution image of a {},a wild {} in its natural habitat,0.194564,0.182653,45,26.0,0.0,0.0952,1.2149,0.0,True,True
+a high resolution image of a {},ensemble: 13 study templates,0.194564,0.18666,45,91.0,1e-06,0.0608,0.9989,0.00013,True,True
+a painting of a {},a {} photographed outdoors,0.189053,0.195487,45,76.0,1e-06,-0.0493,-1.0371,5.6e-05,True,True
+a blurry image of a {},a photo of a {},0.186873,0.191491,45,93.5,2e-06,-0.0349,-0.8369,0.000148,True,True
+a wild {} in its natural habitat,a {} photographed outdoors,0.182653,0.195487,45,104.0,3e-06,-0.1015,-0.9163,0.000262,True,True
+a high resolution image of a {},a realistic photo of a {},0.194564,0.190131,45,132.0,3e-06,0.0342,0.7709,0.000278,True,True
+a cropped image of a {},a wild {} in its natural habitat,0.192862,0.182653,45,100.5,4e-06,0.0814,0.9409,0.000348,True,True
+a bright photo of a {},a wild {} in its natural habitat,0.195116,0.182653,45,116.0,6e-06,0.0969,0.854,0.000485,True,True
+a high resolution image of a {},ensemble: 80 CLIP templates,0.194564,0.187224,45,149.0,1e-05,0.0564,0.7443,0.000853,True,True
+a black and white photo of a {},a cropped image of a {},0.198962,0.192862,45,133.5,1.5e-05,0.0464,0.7447,0.001183,True,True
+a blurry image of a {},a high resolution image of a {},0.186873,0.194564,45,134.0,1.5e-05,-0.0591,-0.8057,0.001199,True,True
+a high resolution image of a {},a painting of a {},0.194564,0.189053,45,138.0,1.8e-05,0.0427,0.8001,0.001452,True,True
+a cropped image of a {},ensemble: 13 study templates,0.192862,0.18666,45,139.0,1.9e-05,0.0476,0.829,0.001509,True,True
+a bright photo of a {},a realistic photo of a {},0.195116,0.190131,45,149.5,3.3e-05,0.0375,0.6933,0.002517,True,True
+a realistic photo of a {},a {} photographed outdoors,0.190131,0.195487,45,168.0,3.4e-05,-0.0409,-0.6358,0.002587,True,True
+a low-light photo of a {},ensemble: 13 study templates,0.190131,0.18666,45,154.0,4.1e-05,0.0262,0.698,0.003058,True,True
+a blurry image of a {},a {} photographed outdoors,0.186873,0.195487,45,156.0,4.5e-05,-0.0656,-0.7437,0.003325,True,True
+a realistic photo of a {},ensemble: 13 study templates,0.190131,0.18666,45,156.0,4.5e-05,0.0264,0.6983,0.003325,True,True
+a photo of a {},ensemble: 80 CLIP templates,0.191491,0.187224,45,157.0,4.7e-05,0.0323,0.6705,0.003397,True,True
+a bright photo of a {},a painting of a {},0.195116,0.189053,45,185.0,9e-05,0.0457,0.4835,0.006415,True,True
+a blurry image of a {},a cropped image of a {},0.186873,0.192862,45,172.0,9.6e-05,-0.0459,-0.6177,0.006737,True,True
+a {} photographed outdoors,ensemble: 80 CLIP templates,0.195487,0.187224,45,174.5,0.000108,0.0629,0.7041,0.007458,True,True
+a realistic photo of a {},a wild {} in its natural habitat,0.190131,0.182653,45,165.0,0.000118,0.0591,0.7307,0.007994,True,True
+a photo of a {},a wild {} in its natural habitat,0.191491,0.182653,45,177.5,0.000124,0.0694,0.6803,0.008318,True,True
+a cropped image of a {},a painting of a {},0.192862,0.189053,45,169.0,0.000142,0.0294,0.6369,0.009377,True,True
+a close-up photo of a {},ensemble: 13 study templates,0.192762,0.18666,45,159.0,0.00015,0.047,0.655,0.00973,True,True
+a cropped image of a {},ensemble: 80 CLIP templates,0.192862,0.187224,45,195.0,0.000155,0.0432,0.6202,0.009925,True,True
+a microscopic image of a {},ensemble: 13 study templates,0.196824,0.18666,45,219.0,0.000517,0.0802,0.5524,0.032557,True,True
+a blurry image of a {},a close-up photo of a {},0.186873,0.192762,45,214.5,0.000626,-0.0453,-0.518,0.038799,True,True
+a black and white photo of a {},a close-up photo of a {},0.198962,0.192762,45,226.0,0.000717,0.0474,0.5614,0.043761,True,True
+a blurry image of a {},a microscopic image of a {},0.186873,0.196824,45,227.0,0.000751,-0.0785,-0.4949,0.045072,True,True
+a low-light photo of a {},a {} photographed outdoors,0.190131,0.195487,45,230.0,0.000861,-0.0406,-0.5499,0.050827,True,False
+a blurry image of a {},a realistic photo of a {},0.186873,0.190131,45,235.0,0.001078,-0.0248,-0.4673,0.062532,True,False
+a microscopic image of a {},a painting of a {},0.196824,0.189053,45,232.0,0.00127,0.0618,0.4934,0.072403,True,False
+a blurry image of a {},a low-light photo of a {},0.186873,0.190131,45,242.0,0.001464,-0.0246,-0.5523,0.081994,True,False
+a close-up photo of a {},ensemble: 80 CLIP templates,0.192762,0.187224,45,239.5,0.001701,0.0426,0.5015,0.093569,True,False
+a bright photo of a {},a photo of a {},0.195116,0.191491,45,240.5,0.001768,0.0271,0.5031,0.095469,True,False
+a black and white photo of a {},a {} photographed outdoors,0.198962,0.195487,45,229.0,0.001907,0.0263,0.5272,0.101097,True,False
+a microscopic image of a {},ensemble: 80 CLIP templates,0.196824,0.187224,45,250.0,0.002054,0.0758,0.4757,0.10682,True,False
+a cropped image of a {},a low-light photo of a {},0.192862,0.190131,45,249.0,0.00244,0.0209,0.275,0.124421,True,False
+a high resolution image of a {},a low-light photo of a {},0.194564,0.190131,45,257.5,0.003338,0.0339,0.4886,0.166876,True,False
+a painting of a {},a photo of a {},0.189053,0.191491,45,264.0,0.004218,-0.0185,-0.3257,0.206658,True,False
+a bright photo of a {},a low-light photo of a {},0.195116,0.190131,45,272.0,0.005586,0.0372,0.474,0.26815,True,False
+a microscopic image of a {},a realistic photo of a {},0.196824,0.190131,45,276.0,0.005711,0.0531,0.4197,0.268423,True,False
+a black and white photo of a {},a high resolution image of a {},0.198962,0.194564,45,281.0,0.006862,0.0335,0.4825,0.315666,True,False
+a high resolution image of a {},a photo of a {},0.194564,0.191491,45,280.5,0.007468,0.0235,0.4294,0.336067,True,False
+a cropped image of a {},a {} photographed outdoors,0.192862,0.195487,45,280.5,0.007469,-0.0202,-0.4565,0.336067,True,False
+a close-up photo of a {},a realistic photo of a {},0.192762,0.190131,45,267.0,0.007794,0.0203,0.3887,0.336067,True,False
+a low-light photo of a {},a wild {} in its natural habitat,0.190131,0.182653,45,288.0,0.008814,0.0586,0.4924,0.370204,True,False
+a painting of a {},a wild {} in its natural habitat,0.189053,0.182653,45,289.0,0.00913,0.0508,0.4657,0.374311,True,False
+a cropped image of a {},a realistic photo of a {},0.192862,0.190131,45,288.5,0.009738,0.021,0.4246,0.389523,True,False
+a black and white photo of a {},a bright photo of a {},0.198962,0.195116,45,288.5,0.009741,0.0286,0.3161,0.389523,True,False
+a low-light photo of a {},a microscopic image of a {},0.190131,0.196824,45,292.0,0.010135,-0.0526,-0.341,0.389523,True,False
+a close-up photo of a {},a microscopic image of a {},0.192762,0.196824,45,307.0,0.016737,-0.0326,-0.3845,0.619265,True,False
+a realistic photo of a {},ensemble: 80 CLIP templates,0.190131,0.187224,45,294.5,0.019289,0.0221,0.4079,0.694413,True,False
+a microscopic image of a {},a photo of a {},0.196824,0.191491,45,312.0,0.020362,0.0419,0.2953,0.712669,True,False
+a close-up photo of a {},a painting of a {},0.192762,0.189053,45,313.0,0.02098,0.0287,0.3981,0.713326,True,False
+a photo of a {},a {} photographed outdoors,0.191491,0.195487,45,320.0,0.025793,-0.0303,-0.4545,0.85118,True,False
+a close-up photo of a {},a low-light photo of a {},0.192762,0.190131,45,321.0,0.026553,0.0202,0.2277,0.85118,True,False
+a low-light photo of a {},ensemble: 80 CLIP templates,0.190131,0.187224,45,322.0,0.027333,0.022,0.4142,0.85118,True,False
+a painting of a {},ensemble: 13 study templates,0.189053,0.18666,45,323.0,0.028124,0.0183,0.3294,0.85118,True,False
+a photo of a {},a realistic photo of a {},0.191491,0.190131,45,312.0,0.032704,0.0103,0.3314,0.948413,True,False
+a close-up photo of a {},a {} photographed outdoors,0.192762,0.195487,45,336.5,0.041045,-0.0211,-0.3477,1.0,True,False
+a low-light photo of a {},a photo of a {},0.190131,0.191491,45,354.0,0.065432,-0.0102,-0.272,1.0,False,False
+a cropped image of a {},a microscopic image of a {},0.192862,0.196824,45,341.0,0.072302,-0.0316,-0.2889,1.0,False,False
+a cropped image of a {},a photo of a {},0.192862,0.191491,45,362.0,0.079218,0.0105,0.1725,1.0,False,False
+a cropped image of a {},a high resolution image of a {},0.192862,0.194564,45,371.0,0.099689,-0.0132,-0.2822,1.0,False,False
+a close-up photo of a {},a high resolution image of a {},0.192762,0.194564,45,376.0,0.110221,-0.0141,-0.3147,1.0,False,False
+a wild {} in its natural habitat,ensemble: 80 CLIP templates,0.182653,0.187224,45,376.0,0.112062,-0.036,-0.3411,1.0,False,False
+a bright photo of a {},a close-up photo of a {},0.195116,0.192762,45,383.0,0.128967,0.0179,0.1985,1.0,False,False
+a painting of a {},a realistic photo of a {},0.189053,0.190131,45,383.0,0.128967,-0.0083,-0.1395,1.0,False,False
+a close-up photo of a {},a photo of a {},0.192762,0.191491,45,394.5,0.165021,0.0098,0.1377,1.0,False,False
+a blurry image of a {},a painting of a {},0.186873,0.189053,45,399.0,0.184708,-0.0166,-0.2372,1.0,False,False
+a high resolution image of a {},a microscopic image of a {},0.194564,0.196824,45,402.0,0.196257,-0.0181,-0.184,1.0,False,False
+a blurry image of a {},a wild {} in its natural habitat,0.186873,0.182653,45,408.0,0.216449,0.0332,0.314,1.0,False,False
+a bright photo of a {},a cropped image of a {},0.195116,0.192862,45,408.5,0.218554,0.0171,0.1952,1.0,False,False
+a wild {} in its natural habitat,ensemble: 13 study templates,0.182653,0.18666,45,411.0,0.229308,-0.0316,-0.3151,1.0,False,False
+ensemble: 13 study templates,ensemble: 80 CLIP templates,0.18666,0.187224,45,415.0,0.247279,-0.0043,-0.1432,1.0,False,False
+a microscopic image of a {},a {} photographed outdoors,0.196824,0.195487,45,423.0,0.291723,0.0106,0.0961,1.0,False,False
+a low-light photo of a {},a painting of a {},0.190131,0.189053,45,433.0,0.340182,0.0082,0.1302,1.0,False,False
+a high resolution image of a {},a {} photographed outdoors,0.194564,0.195487,45,439.0,0.375574,-0.0071,-0.1279,1.0,False,False
+a bright photo of a {},a {} photographed outdoors,0.195116,0.195487,45,438.0,0.376081,-0.0028,-0.0304,1.0,False,False
+a low-light photo of a {},a realistic photo of a {},0.190131,0.190131,45,446.0,0.419628,-0.0,-0.0,1.0,False,False
+a black and white photo of a {},a microscopic image of a {},0.198962,0.196824,45,470.0,0.599081,0.0167,0.117,1.0,False,False
+a bright photo of a {},a microscopic image of a {},0.195116,0.196824,45,475.0,0.638564,-0.0133,-0.0845,1.0,False,False
+a bright photo of a {},a high resolution image of a {},0.195116,0.194564,45,477.0,0.654651,0.0042,0.0526,1.0,False,False
+a painting of a {},ensemble: 80 CLIP templates,0.189053,0.187224,45,459.0,0.674382,0.014,0.203,1.0,False,False
+a blurry image of a {},ensemble: 13 study templates,0.186873,0.18666,45,463.0,0.708812,0.0016,0.0524,1.0,False,False
+a blurry image of a {},ensemble: 80 CLIP templates,0.186873,0.187224,45,468.0,0.752685,-0.0027,-0.0799,1.0,False,False
+a close-up photo of a {},a cropped image of a {},0.192762,0.192862,45,506.0,0.896715,-0.0008,-0.0177,1.0,False,False

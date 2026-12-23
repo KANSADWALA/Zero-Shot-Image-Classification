@@ -14,8 +14,8 @@ Optional CLI overrides
     python run_visualization.py --clean clean.csv --robust robust.csv
 
 Expected files (auto-detected inside --results_dir):
-    clean_performance.csv   → produced by zero_shot_eval()
-    robustness_results.csv  → produced by robustness_test() / progressive_corruption_testing()
+    clean_performance.csv   → produced by main.py
+    robustness_results.csv  → produced by main.py
 
 Both files must exist.  The script will tell you exactly which columns it
 found and which ones are missing so you can diagnose any mismatch quickly.
@@ -45,8 +45,10 @@ import numpy as np
 
 def parse_args():
     p = argparse.ArgumentParser(description="Re-run visualizations from saved CSVs")
-    p.add_argument("--results_dir", default="results_zero_shot_research",
-                   help="Folder that contains the saved CSV files (default: results_zero_shot_research)")
+    p.add_argument("--results_dir", default=None,
+                   help="Folder that contains the saved CSV files, e.g. "
+                        "results_zero_shot_research/<model> or .../<model>/cifar100c "
+                        "(default: the first model in config.MODEL_NAMES)")
     p.add_argument("--out_dir", default=None,
                    help="Where to save the new PNGs (default: same as results_dir)")
     p.add_argument("--clean",  default=None,
@@ -97,13 +99,11 @@ def load_robust(path):
     df = pd.read_csv(path)
     _check_columns(df, REQUIRED_ROBUST, "robustness_results.csv")
     
-    for col in ("clean_top1", "corrupted_top1", "robustness_drop_top1"):
-        df[col] = pd.to_numeric(df[col], errors="coerce")
-    if "clean_top5" in df.columns:
-        df["clean_top5"] = pd.to_numeric(df["clean_top5"], errors="coerce")
-        
-        # CHANGED: also coerce clean_top5 which is needed by clip_probe_visualization.py
-        df[col] = pd.to_numeric(df[col], errors="coerce")
+    for col in ("clean_top1", "corrupted_top1", "robustness_drop_top1",
+                "clean_top5", "corrupted_top5", "robustness_drop_top5"):
+        if col in df.columns:
+            df[col] = pd.to_numeric(df[col], errors="coerce")
+    df = df.dropna(subset=["severity"])
     df["severity"] = pd.to_numeric(df["severity"], errors="coerce").astype(int)
     df = df.dropna(subset=["clean_top1", "corrupted_top1", "robustness_drop_top1"])
     return df
@@ -116,6 +116,9 @@ def main():
 
     # ── Resolve file paths ────────────────────────────────────────────────────
     results_dir = args.results_dir
+    if results_dir is None:
+        from config import RESULTS_DIR, MODEL_NAMES, model_slug
+        results_dir = os.path.join(RESULTS_DIR, model_slug(MODEL_NAMES[0]))
     clean_path  = args.clean  or os.path.join(results_dir, "clean_performance.csv")
     robust_path = args.robust or os.path.join(results_dir, "robustness_results.csv")
     out_dir     = args.out_dir or results_dir
@@ -201,11 +204,23 @@ def main():
 
     # NOTE: run_all_visualizations() in visualization.py already handles the
     # CLIP vs probe plots internally — no need to call them separately here.
+    # Model name for figure titles, if main.py recorded it next to the CSVs
+    model_label = None
+    summary_path = os.path.join(results_dir, "standard_summary.json")
+    if os.path.exists(summary_path):
+        try:
+            import json
+            with open(summary_path) as f:
+                model_label = json.load(f).get("execution_info", {}).get("model")
+        except Exception:
+            pass
+
     prompt_resilience = run_all_visualizations(
         df_clean  = df_clean,
         df_robust = df_robust,
         save_dir  = out_dir,
         classes   = None,   # no confusion matrix without raw predictions
+        model_label = model_label,
     )
 
     # ── Print resilience summary ──────────────────────────────────────────────
@@ -226,4 +241,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()

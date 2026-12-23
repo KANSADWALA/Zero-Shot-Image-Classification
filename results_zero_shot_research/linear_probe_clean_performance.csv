@@ -1,2 +1,0 @@
-model,top1,top5,note
-linear_probe,0.698,,"Logistic regression on CLIP ViT-B/32 features, evaluated on val set"

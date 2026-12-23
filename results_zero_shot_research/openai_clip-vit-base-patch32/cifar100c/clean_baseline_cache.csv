@@ -1,0 +1,16 @@
+prompt,top1,top5
+a photo of a {},0.6417,0.8813
+a blurry image of a {},0.6329,0.8808
+a microscopic image of a {},0.5959,0.8315
+a high resolution image of a {},0.6305,0.8627
+a low-light photo of a {},0.6373,0.8849
+a close-up photo of a {},0.624,0.8565
+a cropped image of a {},0.6346,0.8754
+a bright photo of a {},0.6227,0.8758
+a black and white photo of a {},0.638,0.8748
+a realistic photo of a {},0.6351,0.8742
+a wild {} in its natural habitat,0.5782,0.8303
+a {} photographed outdoors,0.618,0.8688
+a painting of a {},0.6245,0.8777
+ensemble: 13 study templates,0.6468,0.886
+ensemble: 80 CLIP templates,0.6534,0.89

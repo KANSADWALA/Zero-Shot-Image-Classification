@@ -1,11 +1,10 @@
 """
-clip_vs_probe_viz.py
-====================
-Standalone script — generates the CLIP vs Linear Probe comparison figure
-that was missing from the original pipeline.
+clip_probe_visualization.py
+===========================
+CLIP vs Linear Probe comparison figures.
 
-Run:
-    python clip_vs_probe_viz.py
+Run on its own:
+    python visualization/clip_probe_visualization.py
 
 Reads:  robustness_results.csv  (from RESULTS_DIR)
 Writes: clip_vs_probe_comparison.png  (to RESULTS_DIR)
@@ -43,6 +42,7 @@ C_PROBE  = "#E05A3A"   # coral — linear probe
 C_WIN    = "#2D9B5A"   # green — winner highlight
 
 CORRUPTION_CATEGORIES = {
+    # Custom albumentations suite
     "gaussian_blur":     "Blur",
     "motion_blur":       "Blur",
     "gaussian_noise":    "Noise",
@@ -52,14 +52,43 @@ CORRUPTION_CATEGORIES = {
     "brightness":        "Lighting",
     "contrast":          "Lighting",
     "jpeg":              "Compression",
+    # CIFAR-100-C (names not already listed above)
+    "shot_noise":        "Noise",
+    "impulse_noise":     "Noise",
+    "speckle_noise":     "Noise",
+    "defocus_blur":      "Blur",
+    "glass_blur":        "Blur",
+    "zoom_blur":         "Blur",
+    "snow":              "Weather",
+    "frost":             "Weather",
+    "fog":               "Weather",
+    "spatter":           "Weather",
+    "saturate":          "Lighting",
+    "elastic_transform": "Digital",
+    "pixelate":          "Digital",
+    "jpeg_compression":  "Compression",
 }
+CATEGORY_ORDER = ["Blur", "Noise", "Occlusion", "Weather", "Lighting", "Digital", "Compression"]
+
+
+def _categories_present(corruptions):
+    """Categories that occur among ``corruptions``, in a fixed display order."""
+    present = {CORRUPTION_CATEGORIES.get(c, "Other") for c in corruptions}
+    ordered = [c for c in CATEGORY_ORDER if c in present]
+    return ordered + (["Other"] if "Other" in present else [])
 CATEGORY_PALETTE = {
     "Blur":        "#3A6FD8",
     "Noise":       "#E05A3A",
     "Occlusion":   "#6E4BD9",
     "Lighting":    "#E8940A",
     "Compression": "#1A9E8F",
+    "Weather":     "#2D9B5A",
+    "Digital":     "#C43E82",
+    "Other":       "#5A6880",
 }
+
+# Shown in figure titles; set per model by run_all_visualizations()
+MODEL_LABEL = "CLIP"
 
 plt.rcParams.update({
     "figure.facecolor":    BG_FIG,
@@ -135,8 +164,8 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     probe_df = df_robust[df_robust["prompt"] == "linear_probe"].copy()
 
     # Augment with category
-    clip_df["category"]  = clip_df["corruption"].map(CORRUPTION_CATEGORIES)
-    probe_df["category"] = probe_df["corruption"].map(CORRUPTION_CATEGORIES)
+    clip_df["category"]  = clip_df["corruption"].map(lambda c: CORRUPTION_CATEGORIES.get(c, "Other"))
+    probe_df["category"] = probe_df["corruption"].map(lambda c: CORRUPTION_CATEGORIES.get(c, "Other"))
 
     # Pre-compute key aggregates
     probe_clean   = probe_df["clean_top1"].mean()
@@ -144,9 +173,11 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     resilience    = clip_df.groupby("prompt")["robustness_drop_top1"].mean().sort_values()
     probe_avg_drop = probe_df["robustness_drop_top1"].mean()
 
-    # Best CLIP prompt for each corruption × severity (for panel C)
-    clip_best = (clip_df.groupby(["corruption", "severity"])["corrupted_top1"]
-                 .max().reset_index().rename(columns={"corrupted_top1": "clip_best"}))
+    # Panel C uses ONE prompt, the best on clean images. Taking the best of 13 separately
+    # in every cell would hand CLIP an advantage the probe does not get.
+    clip_best = (clip_df[clip_df["prompt"] == prompt_clean.index[0]]
+                 .groupby(["corruption", "severity"])["corrupted_top1"]
+                 .mean().reset_index().rename(columns={"corrupted_top1": "clip_best"}))
     probe_sev = (probe_df.groupby(["corruption", "severity"])["corrupted_top1"]
                  .mean().reset_index().rename(columns={"corrupted_top1": "probe_acc"}))
     panel_c_data = clip_best.merge(probe_sev, on=["corruption", "severity"])
@@ -219,7 +250,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     short_labels = [f"#{i+1:02d}  {p[:34]}{'…' if len(p)>34 else ''}"
                     for i, p in enumerate(prompt_clean.index)]
     ax.set_yticklabels(short_labels, fontsize=8, color=TC_MID)
-    ax.set_xlim(0.56, probe_clean + 0.04)
+    ax.set_xlim(0, probe_clean * 1.6)
     ax.xaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
     ax.set_xlabel("Clean Top-1 Accuracy (%)", fontsize=10, color=TC_MID)
     ax.set_title("Panel A — Clean Accuracy: CLIP Prompts vs Linear Probe", pad=10)
@@ -233,7 +264,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
 
     # ── PANEL B: Robustness drop by corruption category ───────────────────
     ax = ax_b
-    categories = ["Blur", "Noise", "Occlusion", "Lighting", "Compression"]
+    categories = _categories_present(df_robust["corruption"].unique())
     clip_cat  = [clip_df[clip_df["category"]==cat]["robustness_drop_top1"].mean()
                  for cat in categories]
     probe_cat = [probe_df[probe_df["category"]==cat]["robustness_drop_top1"].mean()
@@ -268,7 +299,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     ax.set_ylabel("Avg Robustness Drop (Top-1)", fontsize=10, color=TC_MID)
     ax.set_title("Panel B — Robustness Drop by Corruption Category", pad=10)
     ax.legend(fontsize=9, loc="upper right")
-    ax.set_ylim(0, max(max(clip_cat), max(probe_cat)) * 1.45)
+    ax.set_ylim(0, max(max(clip_cat), max(probe_cat)) * 1.8)
 
     _clip_wins  = [c for c, cv, pv in zip(categories, clip_cat, probe_cat) if cv < pv]
     _probe_wins = [c for c, cv, pv in zip(categories, clip_cat, probe_cat) if pv <= cv]
@@ -278,7 +309,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
         f"  Probe wins : {', '.join(_probe_wins) or 'none'}",
         f"  Overall CLIP avg drop : {clip_df['robustness_drop_top1'].mean():.4f}",
         f"  Overall Probe avg drop: {probe_df['robustness_drop_top1'].mean():.4f}",
-    ], x=0.98, y=0.54)
+    ], x=0.02, y=0.98, ha="left")
 
     # ── PANEL C: Per-corruption accuracy grouped by severity ──────────────
     ax = ax_c
@@ -304,7 +335,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
 
             label = (f"{'CLIP best' if model_key=='clip_best' else 'Probe'} sev{sev}"
                      if mi == 0 else f"Probe sev{sev}")
-            alpha = 0.5 + si * 0.17
+            alpha = 0.45 + 0.5 * si / max(1, n_sev - 1)
 
             ax.bar(x + offset, vals, bar_w * 0.88,
                    color=color, alpha=alpha, edgecolor="none", zorder=3,
@@ -313,7 +344,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     # Clean baseline
     probe_clean_line = probe_df["clean_top1"].mean()
     ax.axhline(probe_clean_line, color="#999", lw=1.3, ls="--",
-               alpha=0.7, label=f"Clean baseline ({probe_clean_line:.3f})")
+               alpha=0.7, label=f"Probe, clean ({probe_clean_line:.3f})")
 
     ax.set_xticks(x)
     ax.set_xticklabels([c.replace("_", "\n") for c in corruptions],
@@ -341,9 +372,10 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     leg_handles = [
         mpatches.Patch(color=C_CLIP,  alpha=0.9, label="CLIP best prompt"),
         mpatches.Patch(color=C_PROBE, alpha=0.9, label="Linear probe"),
-        mpatches.Patch(color=C_CLIP,  alpha=0.5, label="Sev 1 (light)"),
-        mpatches.Patch(color=C_CLIP,  alpha=0.7, label="Sev 3 (medium)"),
-        mpatches.Patch(color=C_CLIP,  alpha=0.9, label="Sev 5 (heavy)"),
+    ] + [
+        mpatches.Patch(color=C_CLIP, alpha=0.45 + 0.5 * si / max(1, n_sev - 1),
+                       label=f"Sev {sev}")
+        for si, sev in enumerate(severities)
     ]
     ax.legend(handles=leg_handles, ncol=3, fontsize=7.5,
               loc="upper center", bbox_to_anchor=(0.5, 1.0),
@@ -354,8 +386,10 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
 
     # Build unified ranking: all 13 prompts + probe
     clip_drops = clip_df.groupby("prompt")["robustness_drop_top1"].mean()
-    probe_row  = pd.Series({"linear_probe (fine-tuned)": probe_avg_drop})
+    probe_row  = pd.Series({"linear_probe (supervised)": probe_avg_drop})
     all_drops  = pd.concat([clip_drops, probe_row]).sort_values()
+    acc_left   = clip_df.groupby("prompt")["corrupted_top1"].mean()
+    acc_left["linear_probe (supervised)"] = probe_df["corrupted_top1"].mean()
 
     n_all   = len(all_drops)
     y_all   = np.arange(n_all)
@@ -376,15 +410,14 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
 
     # Value labels + resilience score
     for i, (bar, v) in enumerate(zip(bars_d, all_drops.values)):
-        rs = 1.0 - v
         ax.text(bar.get_width() + 0.0015, bar.get_y() + bar.get_height() / 2,
-                f"{v:.4f}  (resilience={rs:.3f})",
+                f"{v:.4f}  (accuracy left={acc_left[all_drops.index[i]]:.3f})",
                 va="center", ha="left", fontsize=7.8,
                 color=TC_MID, fontweight="bold")
 
     # Probe rank badge
-    probe_rank = list(all_drops.index).index("linear_probe (fine-tuned)") + 1
-    probe_y    = list(all_drops.index).index("linear_probe (fine-tuned)")
+    probe_rank = list(all_drops.index).index("linear_probe (supervised)") + 1
+    probe_y    = list(all_drops.index).index("linear_probe (supervised)")
     ax.axhspan(probe_y - 0.4, probe_y + 0.4,
                color=C_PROBE, alpha=0.10, zorder=0)
     ax.text(all_drops.max() * 1.35, probe_y,
@@ -412,7 +445,7 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     ax.set_xlim(0, all_drops.max() * 1.72)
     ax.xaxis.set_major_formatter(mticker.FormatStrFormatter("%.3f"))
     ax.set_xlabel("Avg Robustness Drop (Top-1) — lower is better", fontsize=10, color=TC_MID)
-    ax.set_title("Panel D — Unified Resilience Ranking: All Prompts + Linear Probe", pad=10)
+    ax.set_title("Panel D — Accuracy Drop Ranking (a small drop is not the same as high accuracy)", pad=10)
     ax.legend(loc="lower right", fontsize=8.5)
 
     _stat_box(ax, [
@@ -428,13 +461,14 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
     # ── Super-title + legend ───────────────────────────────────────────────
     fig.suptitle(
         "CLIP Zero-Shot vs Linear Probe — Comprehensive Comparison\n"
-        "CIFAR-100 · CLIP ViT-B/32 · 9 Corruption Types · 3 Severity Levels · 13 Prompt Templates",
+        f"CIFAR-100 · {MODEL_LABEL} · {len(corruptions)} Corruption Types · "
+        f"{len(severities)} Severity Levels · {clip_df['prompt'].nunique()} Prompts",
         fontsize=15, fontweight="bold", color=TC_DARK, y=0.975)
 
     # Global legend strip
     global_handles = [
         mpatches.Patch(color=C_CLIP,  alpha=0.9,
-                       label="CLIP zero-shot (ViT-B/32, no fine-tuning)"),
+                       label=f"Zero-shot ({MODEL_LABEL}, no fine-tuning)"),
         mpatches.Patch(color=C_PROBE, alpha=0.9,
                        label="Linear probe (logistic reg. on CLIP features, trained on CIFAR-100 train set)"),
         plt.Line2D([0], [0], color="#999", ls="--", lw=1.5,
@@ -459,23 +493,24 @@ def plot_clip_vs_probe_comparison(df_robust, save_path):
 
 def plot_clip_probe_slope_chart(df_robust, save_path):
     """
-    3×3 slope charts (one per corruption), each showing clean→corrupted
+    Grid of slope charts (one per corruption), each showing clean→corrupted
     trajectories for CLIP best prompt and linear probe across 3 severities.
     """
     clip_df  = df_robust[df_robust["prompt"] != "linear_probe"]
     probe_df = df_robust[df_robust["prompt"] == "linear_probe"]
     corruptions = sorted(df_robust["corruption"].unique())
     severities  = sorted(df_robust["severity"].unique())
+    best_prompt = clip_df.groupby("prompt")["clean_top1"].mean().idxmax()
 
-    cats = {
-        "gaussian_blur":"Blur","motion_blur":"Blur",
-        "gaussian_noise":"Noise","salt_pepper_noise":"Noise",
-        "random_occlusion":"Occlusion","cutout":"Occlusion",
-        "brightness":"Lighting","contrast":"Lighting","jpeg":"Compression",
-    }
+    cats = CORRUPTION_CATEGORIES
 
-    fig, axes = plt.subplots(3, 3, figsize=(18, 14), sharex=True)
+    n_cols = min(5, max(3, int(np.ceil(np.sqrt(len(corruptions))))))
+    n_rows = int(np.ceil(len(corruptions) / n_cols))
+    fig, axes = plt.subplots(n_rows, n_cols, figsize=(6 * n_cols, 4.7 * n_rows),
+                             sharex=True, squeeze=False)
     fig.patch.set_facecolor(BG_FIG)
+    for ax in axes.flatten()[len(corruptions):]:
+        ax.set_visible(False)
 
     for ax, corr in zip(axes.flatten(), corruptions):
         ax.set_facecolor(BG_AX)
@@ -484,12 +519,12 @@ def plot_clip_probe_slope_chart(df_robust, save_path):
 
         probe_clean = probe_df["clean_top1"].mean()
 
-        # CLIP best prompt at each severity
+        # The best prompt on clean images, at each severity
         clip_vals = []
         for sev in severities:
             sub = clip_df[(clip_df["corruption"] == corr) &
                           (clip_df["severity"] == sev)]
-            clip_vals.append(sub.groupby("prompt")["corrupted_top1"].mean().max())
+            clip_vals.append(sub[sub["prompt"] == best_prompt]["corrupted_top1"].mean())
 
         # Probe at each severity
         probe_vals = []
@@ -516,12 +551,12 @@ def plot_clip_probe_slope_chart(df_robust, save_path):
                 color=C_PROBE, label="Linear probe", zorder=5)
 
         ax.axhline(probe_clean, color="#999", lw=1.0, ls=":",
-                   alpha=0.6, label=f"Clean ({probe_clean:.3f})")
+                   alpha=0.6, label=f"Probe, clean ({probe_clean:.3f})")
 
         # Who wins at sev 5?
         winner = "CLIP" if clip_vals[-1] > probe_vals[-1] else "Probe"
         w_color = C_CLIP if winner == "CLIP" else C_PROBE
-        ax.text(0.98, 0.96, f"Sev5 winner:\n{winner}",
+        ax.text(0.98, 0.96, f"Sev{severities[-1]} winner:\n{winner}",
                 transform=ax.transAxes, ha="right", va="top",
                 fontsize=8, color=w_color, fontweight="bold",
                 bbox=dict(boxstyle="round,pad=0.3", facecolor=BG_FIG,
@@ -569,7 +604,7 @@ def plot_clip_probe_slope_chart(df_robust, save_path):
 
     fig.suptitle(
         "CLIP Zero-Shot vs Linear Probe — Per-Corruption Severity Trajectories\n"
-        "Each panel: accuracy at Severity 1 / 3 / 5  ·  Shaded = advantage zone",
+        f"Each panel: accuracy at Severity {' / '.join(str(s) for s in severities)}  ·  Shaded = advantage zone",
         fontsize=14, fontweight="bold", color=TC_DARK, y=0.985)
 
     _watermark(fig)
@@ -607,7 +642,7 @@ def save_baselines(df_robust, results_dir):
         "model":              "linear_probe",
         "top1":               round(probe_df["clean_top1"].mean(), 6),
         "top5":               None,
-        "note":               "Logistic regression on CLIP ViT-B/32 features, trained on CIFAR-100 train set"
+        "note":               f"Logistic regression on {MODEL_LABEL} features, trained on CIFAR-100 train set"
     }
     p2 = os.path.join(results_dir, "probe_clean_performance.csv")
     pd.DataFrame([probe_clean]).to_csv(p2, index=False)
@@ -616,19 +651,14 @@ def save_baselines(df_robust, results_dir):
     # 3. Unified comparison summary
     probe_avg_drop = probe_df["robustness_drop_top1"].mean()
     clip_avg_drop  = clip_df.groupby("prompt")["robustness_drop_top1"].mean()
-    cats = {
-        "gaussian_blur":"Blur","motion_blur":"Blur",
-        "gaussian_noise":"Noise","salt_pepper_noise":"Noise",
-        "random_occlusion":"Occlusion","cutout":"Occlusion",
-        "brightness":"Lighting","contrast":"Lighting","jpeg":"Compression",
-    }
+    cats = CORRUPTION_CATEGORIES
     df_aug = df_robust.copy()
-    df_aug["category"] = df_aug["corruption"].map(cats)
+    df_aug["category"] = df_aug["corruption"].map(lambda c: cats.get(c, "Other"))
     clip_aug  = df_aug[df_aug["prompt"] != "linear_probe"]
     probe_aug = df_aug[df_aug["prompt"] == "linear_probe"]
 
     rows = []
-    for cat in ["Blur","Noise","Occlusion","Lighting","Compression"]:
+    for cat in _categories_present(df_robust["corruption"].unique()):
         c = clip_aug[clip_aug["category"]==cat]["robustness_drop_top1"].mean()
         p = probe_aug[probe_aug["category"]==cat]["robustness_drop_top1"].mean()
         rows.append({"category": cat,

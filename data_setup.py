@@ -4,7 +4,7 @@ import concurrent.futures
 from tqdm import tqdm           
 import random
 from torchvision import datasets
-from config import MAX_WORKERS, TRAIN_DIR, TEST_DIR, VAL_DIR
+from config import MAX_WORKERS, TRAIN_DIR, TEST_DIR, VAL_DIR, SEED
 
 def setup_cifar100():
     """
@@ -12,7 +12,7 @@ def setup_cifar100():
     
     Downloads CIFAR-100 from torchvision, extracts images into class-organized
     directory structure (train/test/val splits), and creates validation split
-    from training data (20% of training images). Uses parallel processing for
+    from training data (20% of training images, seeded). Uses parallel processing for
     efficiency. Skips download if dataset already exists.
     
     Returns:
@@ -97,10 +97,13 @@ def setup_cifar100():
         if not os.path.exists(train_class_dir):
             return
             
-        train_images = [f for f in os.listdir(train_class_dir) 
-                       if f.lower().endswith(('.png', '.jpg', '.jpeg'))]
+        # Sorted listing + a per-class seeded RNG make the split reproducible
+        # regardless of thread scheduling or filesystem order.
+        train_images = sorted(f for f in os.listdir(train_class_dir)
+                              if f.lower().endswith(('.png', '.jpg', '.jpeg')))
         val_count = max(1, len(train_images) // 5)
-        val_images = random.sample(train_images, min(val_count, len(train_images)))
+        rng = random.Random(f"{SEED}:{class_name}")
+        val_images = rng.sample(train_images, min(val_count, len(train_images)))
         
         for img_name in val_images:
             try:
@@ -115,4 +118,4 @@ def setup_cifar100():
         list(tqdm(executor.map(move_validation_images, classes), 
                  desc="Creating validation split", total=len(classes)))
     
-    return classes
+    return classes

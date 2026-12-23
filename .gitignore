@@ -62,3 +62,6 @@ results/
 .DS_Store
 Thumbs.db
 desktop.ini
+
+# Cached linear probes
+*.joblib

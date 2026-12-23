@@ -1,0 +1,91 @@
+{
+  "execution_info": {
+    "model": "openai/clip-vit-base-patch16",
+    "suite": "custom",
+    "elapsed_minutes": 70.04907267491022,
+    "templates_tested": 13,
+    "ensembles_tested": [
+      "ensemble: 13 study templates",
+      "ensemble: 80 CLIP templates"
+    ],
+    "corruptions_tested": 9,
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "images_per_test": 10000,
+    "bootstrap_resamples": 1000,
+    "seed": 42
+  },
+  "optimization_settings": {
+    "batch_size": 64,
+    "max_workers": 4,
+    "device": "cuda",
+    "mixed_precision": true
+  },
+  "dataset_info": {
+    "name": "cifar-100-python",
+    "num_classes": 100,
+    "train_samples": 40000,
+    "val_samples": 10000,
+    "test_samples": 10000,
+    "eval_split": "test",
+    "eval_samples_used": 10000,
+    "eval_classes_covered": 100,
+    "eval_samples_per_class": null
+  },
+  "best_clean_performance": {
+    "prompt": "ensemble: 13 study templates",
+    "top1_accuracy": 0.6854,
+    "top5_accuracy": 0.8958
+  },
+  "linear_probe_clean_performance": {
+    "top1_accuracy": 0.8162,
+    "top5_accuracy": 0.9655
+  },
+  "robustness_analysis": {
+    "smallest_drop_prompt": "ensemble: 80 CLIP templates",
+    "best_prompt_under_corruption": "ensemble: 80 CLIP templates",
+    "best_mean_corrupted_top1": 0.51109111111111,
+    "avg_robustness_drop": 0.18357437037037036,
+    "tested_corruptions": [
+      "gaussian_blur",
+      "motion_blur",
+      "gaussian_noise",
+      "salt_pepper_noise",
+      "random_occlusion",
+      "cutout",
+      "brightness",
+      "contrast",
+      "jpeg"
+    ]
+  },
+  "corruption_ranking": {
+    "brightness": 0.037098666666666676,
+    "random_occlusion": 0.11445333333333332,
+    "salt_pepper_noise": 0.11453466666666669,
+    "contrast": 0.12247066666666669,
+    "gaussian_blur": 0.14539066666666667,
+    "cutout": 0.16673866666666667,
+    "jpeg": 0.26116933333333336,
+    "motion_blur": 0.3372866666666667,
+    "gaussian_noise": 0.35302666666666666
+  },
+  "linear_probe_robustness": {
+    "avg_robustness_drop": 0.2289866666666667,
+    "corruption_ranking": {
+      "brightness": 0.03444000000000005,
+      "contrast": 0.15732000000000004,
+      "random_occlusion": 0.16064000000000003,
+      "gaussian_blur": 0.17110000000000003,
+      "salt_pepper_noise": 0.18098000000000006,
+      "cutout": 0.20898000000000003,
+      "jpeg": 0.29014,
+      "motion_blur": 0.40006,
+      "gaussian_noise": 0.45722000000000007
+    }
+  }
+}

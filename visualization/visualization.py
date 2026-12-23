@@ -13,7 +13,6 @@ Public API
 ----------
   plot_prompt_performance(df_clean, save_dir)
   plot_prompt_resilience(df_robust, save_dir)  -> pd.Series
-  plot_comprehensive_results(df_clean, df_robust, save_dir)
   plot_corruption_severity_curves(df_robust, save_dir)
   plot_prompt_corruption_heatmap(df_robust, save_dir)
   plot_top1_vs_top5(df_clean, save_dir)
@@ -29,9 +28,11 @@ Public API
 
 import os
 import warnings
-import textwrap
 
 import numpy as np
+
+# np.trapz was renamed to np.trapezoid in NumPy 2.0
+_trapezoid = getattr(np, "trapezoid", None) or np.trapz
 import pandas as pd
 
 import matplotlib
@@ -119,10 +120,13 @@ CATEGORY_PALETTE = {
     "Occlusion":   P["purple"],
     "Lighting":    P["amber"],
     "Compression": P["teal"],
+    "Weather":     P["green"],
+    "Digital":     "#C43E82",
     "Other":       P["slate"],
 }
 
 CORRUPTION_CATEGORIES = {
+    # Custom albumentations suite
     "gaussian_blur":     "Blur",
     "motion_blur":       "Blur",
     "gaussian_noise":    "Noise",
@@ -132,7 +136,30 @@ CORRUPTION_CATEGORIES = {
     "brightness":        "Lighting",
     "contrast":          "Lighting",
     "jpeg":              "Compression",
+    # CIFAR-100-C (names not already listed above)
+    "shot_noise":        "Noise",
+    "impulse_noise":     "Noise",
+    "speckle_noise":     "Noise",
+    "defocus_blur":      "Blur",
+    "glass_blur":        "Blur",
+    "zoom_blur":         "Blur",
+    "snow":              "Weather",
+    "frost":             "Weather",
+    "fog":               "Weather",
+    "spatter":           "Weather",
+    "saturate":          "Lighting",
+    "elastic_transform": "Digital",
+    "pixelate":          "Digital",
+    "jpeg_compression":  "Compression",
 }
+CATEGORY_ORDER = ["Blur", "Noise", "Occlusion", "Weather", "Lighting", "Digital", "Compression"]
+
+
+def _categories_present(corruptions):
+    """Categories that occur among ``corruptions``, in a fixed display order."""
+    present = {CORRUPTION_CATEGORIES.get(c, "Other") for c in corruptions}
+    ordered = [c for c in CATEGORY_ORDER if c in present]
+    return ordered + (["Other"] if "Other" in present else [])
 
 # Sequential colormaps
 CMAP_RESILIENCE = LinearSegmentedColormap.from_list(
@@ -143,14 +170,6 @@ CMAP_CLEAN      = LinearSegmentedColormap.from_list(
     "clean_acc",  ["#EEF4FF", "#A8C5F5", P["blue"]])
 CMAP_SEVERITY   = LinearSegmentedColormap.from_list(
     "severity",   ["#C5DEFF", "#3A6FD8", "#102060"])
-
-# Categorical colour cycle (enough for 13 templates)
-CAT_COLORS = [
-    "#3A6FD8", "#E05A3A", "#2D9B5A", "#6E4BD9",
-    "#E8940A", "#1A9E8F", "#C43E82", "#5A6880",
-    "#D4A017", "#1A2970", "#5A9B2D", "#A0522D",
-    "#20B2AA",
-]
 
 # Spine / grid / text shades
 SPINE_C  = "#C8CDD8"
@@ -164,8 +183,11 @@ DPI          = 180
 WATERMARK    = "CLIP Zero-Shot Robustness Study"
 
 # Marker styles per severity level for consistent plots
-SEV_MARKERS  = {1: "o", 3: "s", 5: "^"}
-SEV_COLORS   = {1: "#A8C5F5", 3: "#3A6FD8", 5: "#102060"}
+SEV_MARKERS  = {1: "o", 2: "D", 3: "s", 4: "v", 5: "^"}
+SEV_COLORS   = {1: "#A8C5F5", 2: "#719AE6", 3: "#3A6FD8", 4: "#254799", 5: "#102060"}
+
+# Shown in figure titles; set per model by run_all_visualizations()
+MODEL_LABEL  = "CLIP"
 
 
 # ═══════════════════════════════════════════════════════════════════════════
@@ -217,10 +239,6 @@ def _short(text, n=35):
     return text if len(text) <= n else text[:n - 1] + "…"
 
 
-def _wrap(text, width=28):
-    return "\n".join(textwrap.wrap(text, width))
-
-
 def _cat_color(corruption):
     return CATEGORY_PALETTE.get(
         CORRUPTION_CATEGORIES.get(corruption, "Other"), P["slate"])
@@ -235,17 +253,6 @@ def _stat_box(ax, lines, x=0.98, y=0.98, ha="right", va="top",
             bbox=dict(boxstyle="round,pad=0.45", facecolor=bg,
                       edgecolor=ec, alpha=alpha, linewidth=0.7),
             linespacing=1.55, family="monospace")
-
-
-def _add_ranking_badge(ax, y_pos, rank, color, xref=-0.065):
-    """Small circular rank badge on the y-axis side."""
-    circle = plt.Circle((xref, y_pos), 0.012,
-                         transform=ax.transData,
-                         clip_on=False, color=color, zorder=10)
-    ax.add_patch(circle)
-    ax.text(xref, y_pos, str(rank), ha="center", va="center",
-            fontsize=6.5, fontweight="bold", color="white",
-            transform=ax.transData, clip_on=False, zorder=11)
 
 
 def _safe_pearsonr(x, y):
@@ -352,7 +359,7 @@ def plot_prompt_performance(df_clean, save_dir):
 
     # Subtitle
     fig.text(0.5, -0.015,
-             "Sorted by Top-1 accuracy · CLIP ViT-B/32 · CIFAR-100 zero-shot evaluation",
+             f"Sorted by Top-1 accuracy · {MODEL_LABEL} · CIFAR-100 zero-shot evaluation",
              ha="center", fontsize=8.5, color=TC_LIGHT, style="italic")
 
     _watermark(fig)
@@ -369,7 +376,7 @@ def plot_prompt_resilience(df_robust, save_dir):
 
     Enhancements:
       • Green→red gradient with colorbar
-      • Resilience score (1 - drop) annotated alongside each bar
+      • Mean corrupted accuracy annotated alongside each bar
       • High / Medium / Low resilience category bands
       • Δ-best annotation (gap from most resilient)
       • Per-corruption breakdown embedded as dot strip
@@ -379,6 +386,7 @@ def plot_prompt_resilience(df_robust, save_dir):
     df_robust = df_robust[df_robust["prompt"] != "linear_probe"].copy()
     pr = (df_robust.groupby("prompt")["robustness_drop_top1"]
           .mean().sort_values())
+    corrupted = df_robust.groupby("prompt")["corrupted_top1"].mean()
     n  = len(pr)
     norm_vals  = (pr.values - pr.min()) / max(pr.max() - pr.min(), 1e-9)
     bar_colors = [CMAP_RESILIENCE(v) for v in norm_vals]
@@ -396,11 +404,10 @@ def plot_prompt_resilience(df_robust, save_dir):
     # Annotate each bar: drop value + resilience score
     best_drop = pr.values[0]
     for i, (bar, v) in enumerate(zip(bars, pr.values)):
-        res_score = 1.0 - v
         delta     = v - best_drop
         ax.text(bar.get_width() + 0.0015,
                 bar.get_y() + bar.get_height() / 2,
-                f"{v:.4f}  (r={res_score:.3f})",
+                f"{v:.4f}  (acc={corrupted[pr.index[i]]:.3f})",
                 va="center", ha="left", fontsize=8, color=TC_MID)
         if i > 0:
             ax.text(bar.get_width() + 0.001,
@@ -430,7 +437,7 @@ def plot_prompt_resilience(df_robust, save_dir):
 
     ax.set_xlim(0, pr.max() * 1.38)
     _xlabel(ax, "Average Robustness Drop (Top-1 Accuracy)")
-    _title(ax, "Prompt Resilience Ranking  ·  Lower drop = More Robust", size=13)
+    _title(ax, "Prompt Ranking by Accuracy Drop  ·  acc = accuracy left on corrupted images", size=13)
     ax.legend(loc="lower right", fontsize=8, ncol=1,
               title="Resilience tier", title_fontsize=8.5)
 
@@ -507,7 +514,7 @@ def plot_corruption_severity_curves(df_robust, save_dir):
         sub = (df_robust[df_robust["corruption"] == corr]
                .groupby("severity")["corrupted_top1"].mean())
         drops = baseline - sub.values
-        return np.trapz(drops, sub.index)
+        return _trapezoid(drops, sub.index)
 
     auc_drops = {c: auc_drop(c) for c in corruptions}
 
@@ -546,8 +553,8 @@ def plot_corruption_severity_curves(df_robust, save_dir):
                label=f"Clean baseline  ({baseline:.3f})", zorder=5)
 
     # Severity shading
-    for s, sc in SEV_COLORS.items():
-        ax.axvspan(s - 0.2, s + 0.2, color=sc, alpha=0.05, zorder=0)
+    for s in severities:
+        ax.axvspan(s - 0.2, s + 0.2, color=SEV_COLORS.get(s, P["blue"]), alpha=0.05, zorder=0)
 
     ax.set_xticks(severities)
     ax.set_xticklabels([f"Sev {s}" for s in severities], fontsize=9.5)
@@ -586,7 +593,7 @@ def plot_corruption_severity_curves(df_robust, save_dir):
 
     _stat_box(ax, [
         f"  Corruptions  : {len(corruptions)}",
-        f"  Severity levels: {list(severities)}",
+        f"  Severity levels: {[int(v) for v in list(severities)]}",
         f"  Clean baseline : {baseline:.4f}",
         f"  Max AUC-drop  : {max(auc_drops.values()):.4f}",
         f"  Min AUC-drop  : {min(auc_drops.values()):.4f}",
@@ -740,7 +747,7 @@ def plot_prompt_corruption_heatmap(df_robust, save_dir):
     ax_main.set_xticklabels(
         [c.replace("_", "\n") for c in pivot.columns],
         rotation=0, ha="center", fontsize=8.5, color=TC_MID)
-    _xlabel(ax_main, "Corruption Type")
+    ax_main.set_xlabel("")
     ax_main.set_ylabel("")
 
     # Category colour strips above columns
@@ -748,11 +755,11 @@ def plot_prompt_corruption_heatmap(df_robust, save_dir):
         cat   = CORRUPTION_CATEGORIES.get(col, "Other")
         color = CATEGORY_PALETTE.get(cat, "#CCC")
         ax_main.add_patch(mpatches.FancyBboxPatch(
-            (j + 0.05, nrows + 0.08), 0.9, 0.65,
+            (j + 0.05, nrows + 0.85), 0.9, 0.4,
             boxstyle="round,pad=0.02",
             transform=ax_main.transData,
             color=color, alpha=0.88, clip_on=False, zorder=6))
-        ax_main.text(j + 0.5, nrows + 0.41, cat[:4].upper(),
+        ax_main.text(j + 0.5, nrows + 1.05, cat[:4].upper(),
                      ha="center", va="center", fontsize=6.5,
                      color="white", fontweight="bold",
                      transform=ax_main.transData, clip_on=False, zorder=7)
@@ -796,7 +803,7 @@ def plot_prompt_corruption_heatmap(df_robust, save_dir):
     for i, v in enumerate(row_mean.values):
         ax_right.text(v + 0.001, i, f"{v:.3f}",
                       va="center", ha="left", fontsize=7, color=TC_MID)
-    ax_right.set_ylim(-0.5, nrows - 0.5)
+    ax_right.set_ylim(nrows - 0.5, -0.5)  # heatmap row 0 is at the top
     ax_right.set_yticks([])
     ax_right.set_xlim(0, row_mean.max() * 2.2)
     ax_right.set_xlabel("Mean drop ▶", fontsize=7.5, color=TC_MID)
@@ -984,7 +991,7 @@ def plot_corruption_category_robustness(df_robust, save_dir):
     """
     # FIX 3c: keep linear_probe in the heatmap — rename it for a clean label
     df = df_robust.copy()
-    df["prompt"] = df["prompt"].replace("linear_probe", "◉ linear_probe (fine-tuned)")
+    df["prompt"] = df["prompt"].replace("linear_probe", "◉ linear_probe (supervised)")
     df["category"] = df["corruption"].map(
         lambda c: CORRUPTION_CATEGORIES.get(c, "Other"))
 
@@ -1129,7 +1136,7 @@ def plot_clean_vs_corrupted_scatter(df_robust, save_dir):
                   .mean().sort_values(ascending=False).index.tolist())
     x = np.arange(len(corr_order))
     sev_offsets = {1: -0.22, 3: 0.0, 5: 0.22}
-    sev_labels  = {1: "Sev 1 (Low)", 3: "Sev 3 (Med)", 5: "Sev 5 (High)"}
+    sev_labels  = {1: "Sev 1 (Low)", 2: "Sev 2", 3: "Sev 3 (Med)", 4: "Sev 4", 5: "Sev 5 (High)"}
 
     for sev in severities:
         sub = (df[df["severity"] == sev]
@@ -1538,10 +1545,7 @@ def plot_resilience_score_distribution(df_robust, save_dir):
     ax2.set_yticklabels(
         [c.replace("_", " ").title() for c in order],
         fontsize=8.5)
-    # Clip x-axis to exclude extreme gaussian_noise outlier (~0 accuracy)
-    # Show the range where most corruptions lie
-    p95_drop = df_robust["robustness_drop_top1"].quantile(0.95)
-    ax2.set_xlim(-0.02, min(p95_drop * 1.15, 0.55))
+    ax2.set_xlim(min(-0.02, drops.min()), drops.max() * 1.05)
     _xlabel(ax2, "Robustness Drop (Top-1)")
     ax2.set_ylabel("")
     _title(ax2, "Drop Distribution by Corruption Type", size=12)
@@ -1776,11 +1780,7 @@ def plot_per_prompt_severity_lines(df_robust, save_dir):
             fontsize=8.5, fontweight="bold", color=TC_DARK, pad=6)
         ax.set_xticks(severities)
         ax.set_xticklabels([f"Sev {s}" for s in severities], fontsize=7.5)
-        # Smart Y limits: from floor of non-extreme corruptions to just above baseline
-        # Use 5th percentile of corrupted_top1 as floor (excludes extreme outliers like gaussian_noise)
-        sub_nonzero = sub_p[sub_p["corrupted_top1"] > 0.05]["corrupted_top1"]
-        y_floor = sub_nonzero.quantile(0.05) - 0.05 if not sub_nonzero.empty else 0.0
-        ax.set_ylim(max(0, y_floor), min(1.05, prompt_baseline + 0.08))
+        ax.set_ylim(0, min(1.05, prompt_baseline + 0.08))
         ax.yaxis.set_major_formatter(mticker.PercentFormatter(xmax=1, decimals=0))
         _ylabel(ax, "Top-1 Acc (%)", size=8.5)
 
@@ -1816,8 +1816,9 @@ def plot_per_prompt_severity_lines(df_robust, save_dir):
 def generate_confusion_matrix(predictions, true_labels, classes, save_path,
                                n_classes=20):
     """
-    Side-by-side raw count + row-normalised confusion matrix.
-    Top-k most confused class pairs annotated in caption.
+    Side-by-side raw count + row-normalised confusion matrix for the n_classes
+    classes with the lowest recall. Rows are normalised by ALL images of the class,
+    including those predicted as a class that is not shown.
     """
     predictions = np.array(predictions)
     true_labels = np.array(true_labels)
@@ -1825,10 +1826,12 @@ def generate_confusion_matrix(predictions, true_labels, classes, save_path,
     # extract top-1 column so mask comparison works correctly
     if predictions.ndim == 2:
         predictions = predictions[:, 0]
-    mask    = (true_labels < n_classes) & (predictions < n_classes)
-    cm      = confusion_matrix(true_labels[mask], predictions[mask],
-                               labels=list(range(n_classes)))
-    cm_norm = cm.astype(float) / cm.sum(axis=1, keepdims=True).clip(min=1)
+    full    = confusion_matrix(true_labels, predictions, labels=list(range(len(classes))))
+    norm    = full / full.sum(axis=1, keepdims=True).clip(min=1)
+    present = np.flatnonzero(full.sum(axis=1))
+    worst   = present[np.argsort(np.diag(norm)[present], kind="stable")][:n_classes]
+    cm, cm_norm = full[np.ix_(worst, worst)], norm[np.ix_(worst, worst)]
+    names   = [classes[i] for i in worst]
 
     cmap_cnt  = LinearSegmentedColormap.from_list(
         "count_cm", ["#F4F6FB", "#A8C5F5", P["blue"]])
@@ -1841,13 +1844,13 @@ def generate_confusion_matrix(predictions, true_labels, classes, save_path,
     for ax, data, title, fmt, cmap in zip(
             axes,
             [cm, cm_norm],
-            [f"Confusion Matrix  ·  Raw Counts  (top {n_classes} classes)",
-             f"Confusion Matrix  ·  Row-Normalised  (top {n_classes} classes)"],
+            [f"Confusion Matrix  ·  Raw Counts  ({len(worst)} hardest classes)",
+             f"Confusion Matrix  ·  Row-Normalised  ({len(worst)} hardest classes)"],
             ["d", ".2f"],
             [cmap_cnt, cmap_norm]):
         sns.heatmap(data, annot=True, fmt=fmt,
-                    xticklabels=classes[:n_classes],
-                    yticklabels=classes[:n_classes],
+                    xticklabels=names,
+                    yticklabels=names,
                     cmap=cmap, linewidths=0.3, linecolor="#EEF0F5",
                     ax=ax, annot_kws={"size": 7},
                     cbar_kws={"shrink": 0.72, "aspect": 22})
@@ -1867,22 +1870,10 @@ def generate_confusion_matrix(predictions, true_labels, classes, save_path,
 
 
 # ═══════════════════════════════════════════════════════════════════════════
-# 13. COMPREHENSIVE WRAPPER  (backward-compat)
+# 13. MASTER RUNNER
 # ═══════════════════════════════════════════════════════════════════════════
 
-def plot_comprehensive_results(df_clean, df_robust, save_dir):
-    """Backward-compatible wrapper — regenerates core plots."""
-    plot_prompt_performance(df_clean, save_dir)
-    if not df_robust.empty:
-        plot_corruption_severity_curves(df_robust, save_dir)
-        plot_prompt_corruption_heatmap(df_robust, save_dir)
-
-
-# ═══════════════════════════════════════════════════════════════════════════
-# 14. MASTER RUNNER
-# ═══════════════════════════════════════════════════════════════════════════
-
-def run_all_visualizations(df_clean, df_robust, save_dir, classes=None):
+def run_all_visualizations(df_clean, df_robust, save_dir, classes=None, model_label=None):
     """
     Execute the full visualization suite in order.
 
@@ -1899,6 +1890,13 @@ def run_all_visualizations(df_clean, df_robust, save_dir, classes=None):
     os.makedirs(save_dir, exist_ok=True)
     print("\n📊  Generating publication-quality visualizations …\n")
 
+    # Model name used in figure titles (this module and the probe-comparison one)
+    if model_label:
+        global MODEL_LABEL
+        MODEL_LABEL = model_label
+        import visualization.clip_probe_visualization as _cpv
+        _cpv.MODEL_LABEL = model_label
+
     # Seed for reproducible jitter
     np.random.seed(42)
 
@@ -1913,15 +1911,20 @@ def run_all_visualizations(df_clean, df_robust, save_dir, classes=None):
         return prompt_resilience
 
     # ── Robustness plots ──────────────────────────────────────────────────
-    prompt_resilience = plot_prompt_resilience(df_robust, save_dir)
-    plot_corruption_severity_curves(df_robust, save_dir)
-    plot_prompt_corruption_heatmap(df_robust, save_dir)
-    plot_clean_vs_corrupted_scatter(df_robust, save_dir)
-    plot_severity_grouped_bars(df_robust, save_dir)
-    plot_resilience_score_distribution(df_robust, save_dir)
-    plot_corruption_category_summary(df_robust, save_dir)
-    plot_per_prompt_severity_lines(df_robust, save_dir)
-    plot_corruption_category_robustness(df_robust, save_dir)   # Spider/radar — research relevant
+    # Prompt- and corruption-level plots describe CLIP zero-shot only, so the
+    # linear-probe rows are removed for them. The probe appears only in the
+    # plots that compare it with CLIP explicitly.
+    df_clip = df_robust[df_robust["prompt"] != "linear_probe"].copy()
+
+    prompt_resilience = plot_prompt_resilience(df_clip, save_dir)
+    plot_corruption_severity_curves(df_clip, save_dir)
+    plot_prompt_corruption_heatmap(df_clip, save_dir)
+    plot_clean_vs_corrupted_scatter(df_clip, save_dir)
+    plot_severity_grouped_bars(df_clip, save_dir)
+    plot_resilience_score_distribution(df_clip, save_dir)
+    plot_corruption_category_summary(df_clip, save_dir)
+    plot_per_prompt_severity_lines(df_clip, save_dir)
+    plot_corruption_category_robustness(df_robust, save_dir)   # includes the probe as a labelled row
 
     if classes is not None and "predictions" in df_clean.columns:
         best_idx  = df_clean["top1"].idxmax()

@@ -1,0 +1,40 @@
+{
+  "best_vs_worst_prompt": {
+    "best_prompt": "ensemble: 80 CLIP templates",
+    "worst_prompt": "a microscopic image of a {}",
+    "best_mean_drop": 0.173109,
+    "worst_mean_drop": 0.194976,
+    "gap": 0.021867,
+    "n_conditions": 45,
+    "wilcoxon_stat": 7.0,
+    "wilcoxon_p": 0.0,
+    "paired_t_stat": -8.0388,
+    "paired_t_p": 0.0,
+    "cohens_d": 0.1643,
+    "cohens_dz": 1.1983,
+    "significant_p05": true,
+    "note": "Selected post hoc as the extreme pair; see p_holm in stats_prompt_tests.csv for the multiplicity-corrected value."
+  },
+  "friedman_corruption": {
+    "friedman_stat": 525.9793,
+    "friedman_p": 0.0,
+    "n_blocks": 75,
+    "n_corruptions": 9,
+    "significant_p05": true
+  },
+  "clip_vs_linear_probe": {
+    "clip_mean_drop": 0.183574,
+    "probe_mean_drop": 0.228987,
+    "n_conditions": 45,
+    "wilcoxon_stat": 33.0,
+    "wilcoxon_p": 0.0,
+    "cohens_dz": -1.1589,
+    "significant_p05": true
+  },
+  "n_total_prompt_pairs": 105,
+  "n_significant_prompt_pairs": 84,
+  "n_significant_prompt_pairs_holm": 63,
+  "n_total_corruption_pairs": 36,
+  "n_significant_corruption_pairs": 35,
+  "n_significant_corruption_pairs_holm": 33
+}

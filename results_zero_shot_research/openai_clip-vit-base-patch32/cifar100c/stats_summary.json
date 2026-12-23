@@ -1,0 +1,40 @@
+{
+  "best_vs_worst_prompt": {
+    "best_prompt": "a wild {} in its natural habitat",
+    "worst_prompt": "a black and white photo of a {}",
+    "best_mean_drop": 0.197559,
+    "worst_mean_drop": 0.211375,
+    "gap": 0.013816,
+    "n_conditions": 75,
+    "wilcoxon_stat": 222.0,
+    "wilcoxon_p": 0.0,
+    "paired_t_stat": -8.0519,
+    "paired_t_p": 0.0,
+    "cohens_d": 0.105,
+    "cohens_dz": 0.9298,
+    "significant_p05": true,
+    "note": "Selected post hoc as the extreme pair; see p_holm in stats_prompt_tests.csv for the multiplicity-corrected value."
+  },
+  "friedman_corruption": {
+    "friedman_stat": 931.044,
+    "friedman_p": 0.0,
+    "n_blocks": 75,
+    "n_corruptions": 15,
+    "significant_p05": true
+  },
+  "clip_vs_linear_probe": {
+    "clip_mean_drop": 0.205553,
+    "probe_mean_drop": 0.24864,
+    "n_conditions": 75,
+    "wilcoxon_stat": 293.0,
+    "wilcoxon_p": 0.0,
+    "cohens_dz": -0.8112,
+    "significant_p05": true
+  },
+  "n_total_prompt_pairs": 105,
+  "n_significant_prompt_pairs": 72,
+  "n_significant_prompt_pairs_holm": 39,
+  "n_total_corruption_pairs": 105,
+  "n_significant_corruption_pairs": 103,
+  "n_significant_corruption_pairs_holm": 99
+}

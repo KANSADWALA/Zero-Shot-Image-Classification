@@ -1,0 +1,110 @@
+{
+  "execution_info": {
+    "model": "openai/clip-vit-base-patch16",
+    "suite": "cifar100c",
+    "elapsed_minutes": 42.1650225520134,
+    "templates_tested": 13,
+    "ensembles_tested": [
+      "ensemble: 13 study templates",
+      "ensemble: 80 CLIP templates"
+    ],
+    "corruptions_tested": 15,
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "images_per_test": 10000,
+    "bootstrap_resamples": 1000,
+    "seed": 42
+  },
+  "optimization_settings": {
+    "batch_size": 64,
+    "max_workers": 4,
+    "device": "cuda",
+    "mixed_precision": true
+  },
+  "dataset_info": {
+    "name": "cifar-100-python",
+    "num_classes": 100,
+    "train_samples": 40000,
+    "val_samples": 10000,
+    "test_samples": 10000,
+    "eval_split": "test",
+    "eval_samples_used": 10000,
+    "eval_classes_covered": 100,
+    "eval_samples_per_class": null,
+    "benchmark": "CIFAR-100-C"
+  },
+  "best_clean_performance": {
+    "prompt": "ensemble: 13 study templates",
+    "top1_accuracy": 0.6854,
+    "top5_accuracy": 0.8958
+  },
+  "linear_probe_clean_performance": {
+    "top1_accuracy": 0.8162,
+    "top5_accuracy": 0.9655
+  },
+  "robustness_analysis": {
+    "smallest_drop_prompt": "ensemble: 80 CLIP templates",
+    "best_prompt_under_corruption": "ensemble: 80 CLIP templates",
+    "best_mean_corrupted_top1": 0.4932240000000076,
+    "avg_robustness_drop": 0.19980711111111113,
+    "tested_corruptions": [
+      "gaussian_noise",
+      "shot_noise",
+      "impulse_noise",
+      "defocus_blur",
+      "glass_blur",
+      "motion_blur",
+      "zoom_blur",
+      "snow",
+      "frost",
+      "fog",
+      "brightness",
+      "contrast",
+      "elastic_transform",
+      "pixelate",
+      "jpeg_compression"
+    ]
+  },
+  "corruption_ranking": {
+    "brightness": 0.043668,
+    "fog": 0.10487066666666667,
+    "defocus_blur": 0.11001866666666667,
+    "frost": 0.12755466666666668,
+    "contrast": 0.131364,
+    "zoom_blur": 0.13634133333333334,
+    "snow": 0.13861866666666667,
+    "motion_blur": 0.17161466666666667,
+    "elastic_transform": 0.21276266666666668,
+    "pixelate": 0.2218973333333333,
+    "impulse_noise": 0.2335906666666667,
+    "jpeg_compression": 0.2783666666666667,
+    "shot_noise": 0.30353066666666667,
+    "gaussian_noise": 0.3619306666666667,
+    "glass_blur": 0.4209773333333333
+  },
+  "linear_probe_robustness": {
+    "avg_robustness_drop": 0.23904,
+    "corruption_ranking": {
+      "brightness": 0.041180000000000036,
+      "defocus_blur": 0.12140000000000004,
+      "fog": 0.14036000000000004,
+      "zoom_blur": 0.15072000000000002,
+      "snow": 0.15112000000000006,
+      "frost": 0.15954000000000004,
+      "contrast": 0.16500000000000004,
+      "motion_blur": 0.19342,
+      "elastic_transform": 0.22668000000000005,
+      "pixelate": 0.22970000000000002,
+      "jpeg_compression": 0.30828,
+      "impulse_noise": 0.31542000000000003,
+      "shot_noise": 0.3962800000000001,
+      "gaussian_noise": 0.46616,
+      "glass_blur": 0.52034
+    }
+  }
+}

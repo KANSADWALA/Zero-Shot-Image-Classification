@@ -1,0 +1,949 @@
+{
+  "execution_info": {
+    "model": "openai/clip-vit-base-patch32",
+    "suite": "custom",
+    "elapsed_minutes": 45.37971082528432,
+    "templates_tested": 13,
+    "ensembles_tested": [
+      "ensemble: 13 study templates",
+      "ensemble: 80 CLIP templates"
+    ],
+    "corruptions_tested": 9,
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "images_per_test": 10000,
+    "bootstrap_resamples": 1000,
+    "seed": 42
+  },
+  "optimization_settings": {
+    "batch_size": 64,
+    "max_workers": 4,
+    "device": "cuda",
+    "mixed_precision": true
+  },
+  "dataset_info": {
+    "name": "cifar-100-python",
+    "num_classes": 100,
+    "train_samples": 40000,
+    "val_samples": 10000,
+    "test_samples": 10000,
+    "eval_split": "test",
+    "eval_samples_used": 10000,
+    "eval_classes_covered": 100,
+    "eval_samples_per_class": null
+  },
+  "best_clean_performance": {
+    "prompt": "ensemble: 80 CLIP templates",
+    "top1_accuracy": 0.6534,
+    "top5_accuracy": 0.89
+  },
+  "linear_probe_clean_performance": {
+    "top1_accuracy": 0.7901,
+    "top5_accuracy": 0.9588
+  },
+  "robustness_analysis": {
+    "smallest_drop_prompt": "a wild {} in its natural habitat",
+    "best_prompt_under_corruption": "ensemble: 80 CLIP templates",
+    "best_mean_corrupted_top1": 0.46617555555555507,
+    "avg_robustness_drop": 0.1913863703703704,
+    "tested_corruptions": [
+      "gaussian_blur",
+      "motion_blur",
+      "gaussian_noise",
+      "salt_pepper_noise",
+      "random_occlusion",
+      "cutout",
+      "brightness",
+      "contrast",
+      "jpeg"
+    ]
+  },
+  "corruption_ranking": {
+    "brightness": 0.04071200000000002,
+    "contrast": 0.11883466666666669,
+    "random_occlusion": 0.14355333333333334,
+    "gaussian_blur": 0.146796,
+    "cutout": 0.17366,
+    "salt_pepper_noise": 0.17422266666666666,
+    "jpeg": 0.24357333333333334,
+    "motion_blur": 0.31816533333333336,
+    "gaussian_noise": 0.36296
+  },
+  "linear_probe_robustness": {
+    "avg_robustness_drop": 0.23358222222222225,
+    "corruption_ranking": {
+      "brightness": 0.032160000000000036,
+      "gaussian_blur": 0.15402000000000002,
+      "contrast": 0.16140000000000004,
+      "random_occlusion": 0.18048000000000003,
+      "cutout": 0.20412000000000002,
+      "salt_pepper_noise": 0.22550000000000003,
+      "jpeg": 0.28802000000000005,
+      "motion_blur": 0.37302,
+      "gaussian_noise": 0.48352000000000006
+    }
+  },
+  "prompt_resilience_analysis": {
+    "overview": {
+      "smallest_drop_prompt": "a wild {} in its natural habitat",
+      "best_resilience_score": 0.8173466666666667,
+      "largest_drop_prompt": "a black and white photo of a {}",
+      "worst_resilience_score": 0.8010377777777777
+    },
+    "top_resilient_prompts": [
+      {
+        "rank": 1,
+        "prompt": "a wild {} in its natural habitat",
+        "average_robustness_drop": 0.1826533333333334,
+        "resilience_score": 0.8173466666666667,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 2,
+        "prompt": "ensemble: 13 study templates",
+        "average_robustness_drop": 0.18666000000000008,
+        "resilience_score": 0.81334,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 3,
+        "prompt": "a blurry image of a {}",
+        "average_robustness_drop": 0.18687333333333336,
+        "resilience_score": 0.8131266666666667,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 4,
+        "prompt": "ensemble: 80 CLIP templates",
+        "average_robustness_drop": 0.18722444444444442,
+        "resilience_score": 0.8127755555555556,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 5,
+        "prompt": "a painting of a {}",
+        "average_robustness_drop": 0.18905333333333338,
+        "resilience_score": 0.8109466666666666,
+        "resilience_category": "Medium"
+      }
+    ],
+    "complete_prompt_ranking": [
+      {
+        "rank": 1,
+        "prompt": "a wild {} in its natural habitat",
+        "average_robustness_drop": 0.1826533333333334,
+        "resilience_score": 0.8173466666666667,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 2,
+        "prompt": "ensemble: 13 study templates",
+        "average_robustness_drop": 0.18666000000000008,
+        "resilience_score": 0.81334,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 3,
+        "prompt": "a blurry image of a {}",
+        "average_robustness_drop": 0.18687333333333336,
+        "resilience_score": 0.8131266666666667,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 4,
+        "prompt": "ensemble: 80 CLIP templates",
+        "average_robustness_drop": 0.18722444444444442,
+        "resilience_score": 0.8127755555555556,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 5,
+        "prompt": "a painting of a {}",
+        "average_robustness_drop": 0.18905333333333338,
+        "resilience_score": 0.8109466666666666,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 6,
+        "prompt": "a low-light photo of a {}",
+        "average_robustness_drop": 0.19013111111111108,
+        "resilience_score": 0.809868888888889,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 7,
+        "prompt": "a realistic photo of a {}",
+        "average_robustness_drop": 0.19013111111111108,
+        "resilience_score": 0.809868888888889,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 8,
+        "prompt": "a photo of a {}",
+        "average_robustness_drop": 0.19149111111111117,
+        "resilience_score": 0.8085088888888888,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 9,
+        "prompt": "a close-up photo of a {}",
+        "average_robustness_drop": 0.19276222222222222,
+        "resilience_score": 0.8072377777777777,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 10,
+        "prompt": "a cropped image of a {}",
+        "average_robustness_drop": 0.19286222222222227,
+        "resilience_score": 0.8071377777777777,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 11,
+        "prompt": "a high resolution image of a {}",
+        "average_robustness_drop": 0.1945644444444444,
+        "resilience_score": 0.8054355555555556,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 12,
+        "prompt": "a bright photo of a {}",
+        "average_robustness_drop": 0.19511555555555557,
+        "resilience_score": 0.8048844444444444,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 13,
+        "prompt": "a {} photographed outdoors",
+        "average_robustness_drop": 0.19548666666666664,
+        "resilience_score": 0.8045133333333334,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 14,
+        "prompt": "a microscopic image of a {}",
+        "average_robustness_drop": 0.1968244444444444,
+        "resilience_score": 0.8031755555555555,
+        "resilience_category": "Medium"
+      },
+      {
+        "rank": 15,
+        "prompt": "a black and white photo of a {}",
+        "average_robustness_drop": 0.19896222222222223,
+        "resilience_score": 0.8010377777777777,
+        "resilience_category": "Medium"
+      }
+    ],
+    "corruption_specific_resilience": {
+      "gaussian_blur": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.5112,
+        "smallest_drop_prompt": "ensemble: 13 study templates",
+        "best_resilience_drop": 0.14148000000000002,
+        "worst_resilience_drop": 0.15343999999999997,
+        "ranking": [
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.14148000000000002
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.14192
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.14220000000000002
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.14248000000000008
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.14293999999999998
+          },
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.14602000000000004
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.14678
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.14832000000000006
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.14848
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.14852000000000004
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.14932000000000004
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.14974
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.14984000000000003
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.15045999999999993
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.15343999999999997
+          }
+        ]
+      },
+      "motion_blur": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.33292,
+        "smallest_drop_prompt": "a wild {} in its natural habitat",
+        "best_resilience_drop": 0.30498000000000003,
+        "worst_resilience_drop": 0.32884,
+        "ranking": [
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.30498000000000003
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.31312000000000006
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.31398
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.314
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.31642000000000003
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.31758
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.31852
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.31893999999999995
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.31916
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.32018
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.32036
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.32048
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.32156
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.32436000000000004
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.32884
+          }
+        ]
+      },
+      "gaussian_noise": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.2886,
+        "smallest_drop_prompt": "a wild {} in its natural habitat",
+        "best_resilience_drop": 0.33716,
+        "worst_resilience_drop": 0.37986000000000003,
+        "ranking": [
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.33716
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.3479
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.35396
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.35628000000000004
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.36062000000000005
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.3618200000000001
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.36383999999999994
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.36429999999999996
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.36466000000000004
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.36479999999999996
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.36978
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.37096000000000007
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.37138000000000004
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.37707999999999997
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.37986000000000003
+          }
+        ]
+      },
+      "salt_pepper_noise": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.48236,
+        "smallest_drop_prompt": "a wild {} in its natural habitat",
+        "best_resilience_drop": 0.16280000000000006,
+        "worst_resilience_drop": 0.18714,
+        "ranking": [
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.16280000000000006
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.16943999999999998
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.17024000000000003
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.17032000000000003
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.17103999999999994
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.17134
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.17153999999999997
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.17274000000000006
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.17428000000000007
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.17509999999999995
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.17609999999999998
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.17684000000000005
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.17974000000000007
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.18468
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.18714
+          }
+        ]
+      },
+      "random_occlusion": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.52244,
+        "smallest_drop_prompt": "a wild {} in its natural habitat",
+        "best_resilience_drop": 0.12844000000000003,
+        "worst_resilience_drop": 0.17124,
+        "ranking": [
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.12844000000000003
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.12984
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.13095999999999997
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.13176000000000004
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.13326000000000002
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.1355
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.13740000000000002
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.13819999999999996
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.14920000000000005
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.14976
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.15019999999999994
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.15030000000000004
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.1583
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.15894
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.17124
+          }
+        ]
+      },
+      "cutout": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.49694000000000005,
+        "smallest_drop_prompt": "ensemble: 80 CLIP templates",
+        "best_resilience_drop": 0.15646,
+        "worst_resilience_drop": 0.19583999999999996,
+        "ranking": [
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.15646
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.15878000000000003
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.16262000000000007
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.16718000000000005
+          },
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.16816000000000003
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.16824
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.17262000000000005
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.17358000000000004
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.17506
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.17644
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.17919999999999997
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.18123999999999998
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.18131999999999998
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.18816000000000002
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.19583999999999996
+          }
+        ]
+      },
+      "brightness": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.61222,
+        "smallest_drop_prompt": "ensemble: 13 study templates",
+        "best_resilience_drop": 0.03706000000000005,
+        "worst_resilience_drop": 0.047659999999999945,
+        "ranking": [
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.03706000000000005
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.03755999999999997
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.03805999999999996
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.03817999999999999
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.03824000000000003
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.039939999999999976
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.04020000000000008
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.04054000000000009
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.04066000000000005
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.041179999999999994
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.04192
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.042220000000000035
+          },
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.04264000000000007
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.04461999999999999
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.047659999999999945
+          }
+        ]
+      },
+      "contrast": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.5387,
+        "smallest_drop_prompt": "a painting of a {}",
+        "best_resilience_drop": 0.10960000000000006,
+        "worst_resilience_drop": 0.13033999999999998,
+        "ranking": [
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.10960000000000006
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.11326000000000006
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.11459999999999997
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.1147
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.11558000000000006
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.11568
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.11672000000000002
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.11881999999999997
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.11910000000000003
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.12110000000000003
+          },
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.12186000000000004
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.12209999999999994
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.12268000000000004
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.12638
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.13033999999999998
+          }
+        ]
+      },
+      "jpeg": {
+        "best_prompt": "ensemble: 80 CLIP templates",
+        "best_corrupted_top1": 0.41019999999999995,
+        "smallest_drop_prompt": "a wild {} in its natural habitat",
+        "best_resilience_drop": 0.23182000000000005,
+        "worst_resilience_drop": 0.2516,
+        "ranking": [
+          {
+            "prompt": "a wild {} in its natural habitat",
+            "robustness_drop": 0.23182000000000005
+          },
+          {
+            "prompt": "a low-light photo of a {}",
+            "robustness_drop": 0.23701999999999995
+          },
+          {
+            "prompt": "ensemble: 13 study templates",
+            "robustness_drop": 0.24086000000000007
+          },
+          {
+            "prompt": "a high resolution image of a {}",
+            "robustness_drop": 0.24281999999999995
+          },
+          {
+            "prompt": "ensemble: 80 CLIP templates",
+            "robustness_drop": 0.2432
+          },
+          {
+            "prompt": "a blurry image of a {}",
+            "robustness_drop": 0.24338
+          },
+          {
+            "prompt": "a realistic photo of a {}",
+            "robustness_drop": 0.24348
+          },
+          {
+            "prompt": "a painting of a {}",
+            "robustness_drop": 0.2436000000000001
+          },
+          {
+            "prompt": "a photo of a {}",
+            "robustness_drop": 0.24392000000000005
+          },
+          {
+            "prompt": "a microscopic image of a {}",
+            "robustness_drop": 0.24461999999999998
+          },
+          {
+            "prompt": "a close-up photo of a {}",
+            "robustness_drop": 0.24474
+          },
+          {
+            "prompt": "a {} photographed outdoors",
+            "robustness_drop": 0.24500000000000002
+          },
+          {
+            "prompt": "a cropped image of a {}",
+            "robustness_drop": 0.24822000000000005
+          },
+          {
+            "prompt": "a bright photo of a {}",
+            "robustness_drop": 0.24932000000000004
+          },
+          {
+            "prompt": "a black and white photo of a {}",
+            "robustness_drop": 0.2516
+          }
+        ]
+      }
+    },
+    "statistical_summary": {
+      "total_prompts_tested": 15,
+      "total_corruptions_tested": 9,
+      "average_clean_accuracy": 0.6275733333333334,
+      "average_robustness_drop_all_prompts": 0.1913863703703704,
+      "std_robustness_drop": 0.12877401613817596,
+      "best_worst_gap": 0.016308888888888845
+    },
+    "recommendations": [
+      {
+        "type": "best_overall",
+        "recommendation": "Use 'ensemble: 80 CLIP templates' for general robustness",
+        "rationale": "Highest mean accuracy on corrupted images: 0.466"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "gaussian_blur",
+        "recommendation": "For gaussian_blur, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.511"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "motion_blur",
+        "recommendation": "For motion_blur, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.333"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "gaussian_noise",
+        "recommendation": "For gaussian_noise, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.289"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "salt_pepper_noise",
+        "recommendation": "For salt_pepper_noise, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.482"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "random_occlusion",
+        "recommendation": "For random_occlusion, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.522"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "cutout",
+        "recommendation": "For cutout, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.497"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "brightness",
+        "recommendation": "For brightness, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.612"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "contrast",
+        "recommendation": "For contrast, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.539"
+      },
+      {
+        "type": "corruption_specific",
+        "corruption": "jpeg",
+        "recommendation": "For jpeg, use 'ensemble: 80 CLIP templates'",
+        "rationale": "Accuracy on corrupted images: 0.410"
+      }
+    ]
+  },
+  "linear_probe_analysis": {
+    "average_robustness_drop": 0.23358222222222225,
+    "per_corruption_drop": {
+      "brightness": 0.032160000000000036,
+      "gaussian_blur": 0.15402000000000002,
+      "contrast": 0.16140000000000004,
+      "random_occlusion": 0.18048000000000003,
+      "cutout": 0.20412000000000002,
+      "salt_pepper_noise": 0.22550000000000003,
+      "jpeg": 0.28802000000000005,
+      "motion_blur": 0.37302,
+      "gaussian_noise": 0.48352000000000006
+    }
+  }
+}

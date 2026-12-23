@@ -1,0 +1,5 @@
+model,suite,n_templates,template_clean_top1_min,template_clean_top1_max,template_corrupted_top1_min,template_corrupted_top1_max,prompt_spread_corrupted_top1,prompt_spread_drop,n_corruptions,easiest_corruption,hardest_corruption,corruption_spread_drop
+openai/clip-vit-base-patch16,custom,13,0.6236,0.6827,0.4459444444444441,0.500528888888889,0.054584444444444935,0.017320000000000113,9,brightness,gaussian_noise,0.3170353846153846
+openai/clip-vit-base-patch16,cifar100c,13,0.6236,0.6827,0.4306253333333323,0.4821653333333399,0.05154000000000758,0.014659999999996981,15,brightness,glass_blur,0.37751230769230776
+openai/clip-vit-base-patch32,custom,13,0.5782,0.6417,0.3955466666666662,0.4502088888888876,0.05466222222222139,0.016308888888889206,9,brightness,gaussian_noise,0.32173076923076926
+openai/clip-vit-base-patch32,cifar100c,13,0.5782,0.6417,0.3806413333333313,0.4346519999999992,0.05401066666666793,0.013815999999999412,15,brightness,glass_blur,0.35890153846153844

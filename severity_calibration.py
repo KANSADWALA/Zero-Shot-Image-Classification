@@ -4,6 +4,7 @@ severity_calibration.py
 Computes PSNR and SSIM for each corruption × severity combination
 on a small random sample of validation images.
 Validates that severity scale is monotone and documents it for the paper.
+Prints a warning for any corruption whose PSNR does not fall as severity rises.
 
 Outputs:
   results_zero_shot_research/severity_calibration.csv
@@ -24,33 +25,19 @@ from PIL import Image
 from skimage.metrics import peak_signal_noise_ratio as psnr
 from skimage.metrics import structural_similarity as ssim
 
-from config import CORRUPTIONS, SEVERITY_LEVELS, VAL_DIR, RESULTS_DIR
+from config import CORRUPTIONS, SEVERITY_LEVELS, VAL_DIR, RESULTS_DIR, SEED
+from data_loader import build_corruption
 
 N_SAMPLES = 100   # images to average over; 100 is fast and stable
-
-
-def load_sample_images(val_dir, n):
-    paths = []
-    for cls in os.listdir(val_dir):
-        cls_dir = os.path.join(val_dir, cls)
-        if not os.path.isdir(cls_dir):
-            continue
-        for fname in os.listdir(cls_dir):
-            if fname.lower().endswith((".png", ".jpg", ".jpeg")):
-                paths.append(os.path.join(cls_dir, cls, fname))
-    random.shuffle(paths)
-    imgs = []
-    for p in paths[:n]:
-        try:
-            img = np.array(Image.open(p).convert("RGB"))
-            imgs.append(img)
-        except Exception:
-            continue
-    return imgs
+PSNR_CAP  = 60.0  # dB, used when a corruption leaves an image (almost) unchanged
 
 
 def compute_metrics(clean, corrupted):
-    p = psnr(clean, corrupted, data_range=255)
+    # Identical images give infinite PSNR; cap it so the mean stays finite
+    if np.array_equal(clean, corrupted):
+        p = PSNR_CAP
+    else:
+        p = min(psnr(clean, corrupted, data_range=255), PSNR_CAP)
     s = ssim(clean, corrupted, channel_axis=2, data_range=255)
     return p, s
 
@@ -64,8 +51,8 @@ def main():
         for fname in files:
             if fname.lower().endswith((".png", ".jpg", ".jpeg")):
                 paths.append(os.path.join(root, fname))
-    random.seed(42)
-    random.shuffle(paths)
+    paths.sort()                       # os.walk order is filesystem dependent
+    random.Random(SEED).shuffle(paths)
     paths = paths[:N_SAMPLES]
 
     images = []
@@ -77,9 +64,10 @@ def main():
     print(f"  Loaded {len(images)} images.")
 
     rows = []
-    for corruption_name, corruption_fn_factory in CORRUPTIONS.items():
+    for corruption_name in CORRUPTIONS:
         for severity in SEVERITY_LEVELS:
-            corruption_fn = corruption_fn_factory(severity)
+            # Same seeded transform the evaluation pipeline uses
+            corruption_fn = build_corruption(corruption_name, severity)
             psnr_vals, ssim_vals = [], []
             for img in images:
                 try:
@@ -104,6 +92,13 @@ def main():
                       f"PSNR={np.mean(psnr_vals):.2f}  SSIM={np.mean(ssim_vals):.4f}")
 
     df = pd.DataFrame(rows)
+
+    # Monotonicity check: PSNR should fall as severity rises
+    for corruption, sub in df.groupby("corruption"):
+        vals = sub.sort_values("severity")["mean_psnr"].values
+        if not np.all(np.diff(vals) < 0):
+            print(f"  [WARN] {corruption}: PSNR is not strictly decreasing with severity {list(vals)}")
+
     out_csv = os.path.join(RESULTS_DIR, "severity_calibration.csv")
     df.to_csv(out_csv, index=False)
     print(f"\nSaved: {out_csv}")
@@ -139,4 +134,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    main()

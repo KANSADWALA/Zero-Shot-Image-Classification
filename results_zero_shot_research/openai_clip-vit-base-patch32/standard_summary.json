@@ -1,0 +1,91 @@
+{
+  "execution_info": {
+    "model": "openai/clip-vit-base-patch32",
+    "suite": "custom",
+    "elapsed_minutes": 45.37971082528432,
+    "templates_tested": 13,
+    "ensembles_tested": [
+      "ensemble: 13 study templates",
+      "ensemble: 80 CLIP templates"
+    ],
+    "corruptions_tested": 9,
+    "severity_levels": [
+      1,
+      2,
+      3,
+      4,
+      5
+    ],
+    "images_per_test": 10000,
+    "bootstrap_resamples": 1000,
+    "seed": 42
+  },
+  "optimization_settings": {
+    "batch_size": 64,
+    "max_workers": 4,
+    "device": "cuda",
+    "mixed_precision": true
+  },
+  "dataset_info": {
+    "name": "cifar-100-python",
+    "num_classes": 100,
+    "train_samples": 40000,
+    "val_samples": 10000,
+    "test_samples": 10000,
+    "eval_split": "test",
+    "eval_samples_used": 10000,
+    "eval_classes_covered": 100,
+    "eval_samples_per_class": null
+  },
+  "best_clean_performance": {
+    "prompt": "ensemble: 80 CLIP templates",
+    "top1_accuracy": 0.6534,
+    "top5_accuracy": 0.89
+  },
+  "linear_probe_clean_performance": {
+    "top1_accuracy": 0.7901,
+    "top5_accuracy": 0.9588
+  },
+  "robustness_analysis": {
+    "smallest_drop_prompt": "a wild {} in its natural habitat",
+    "best_prompt_under_corruption": "ensemble: 80 CLIP templates",
+    "best_mean_corrupted_top1": 0.46617555555555507,
+    "avg_robustness_drop": 0.1913863703703704,
+    "tested_corruptions": [
+      "gaussian_blur",
+      "motion_blur",
+      "gaussian_noise",
+      "salt_pepper_noise",
+      "random_occlusion",
+      "cutout",
+      "brightness",
+      "contrast",
+      "jpeg"
+    ]
+  },
+  "corruption_ranking": {
+    "brightness": 0.04071200000000002,
+    "contrast": 0.11883466666666669,
+    "random_occlusion": 0.14355333333333334,
+    "gaussian_blur": 0.146796,
+    "cutout": 0.17366,
+    "salt_pepper_noise": 0.17422266666666666,
+    "jpeg": 0.24357333333333334,
+    "motion_blur": 0.31816533333333336,
+    "gaussian_noise": 0.36296
+  },
+  "linear_probe_robustness": {
+    "avg_robustness_drop": 0.23358222222222225,
+    "corruption_ranking": {
+      "brightness": 0.032160000000000036,
+      "gaussian_blur": 0.15402000000000002,
+      "contrast": 0.16140000000000004,
+      "random_occlusion": 0.18048000000000003,
+      "cutout": 0.20412000000000002,
+      "salt_pepper_noise": 0.22550000000000003,
+      "jpeg": 0.28802000000000005,
+      "motion_blur": 0.37302,
+      "gaussian_noise": 0.48352000000000006
+    }
+  }
+}

@@ -1,0 +1,2 @@
+model,top1,top5,top1_ci_low,top1_ci_high,note
+linear_probe,0.7901,0.9588,0.782595,0.798005,"Logistic regression on openai/clip-vit-base-patch32 image features, trained on train split with C=100 chosen on val, evaluated on test split (10000 images)"
