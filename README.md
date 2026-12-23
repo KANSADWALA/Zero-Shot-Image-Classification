@@ -1,6 +1,6 @@
 # Zero-Shot Image Classification Robustness Research
 
-A research-oriented project for evaluating CLIP zero-shot performance on CIFAR-100, measuring prompt sensitivity, corruption robustness, and linear probe comparison.
+A project for evaluating CLIP zero-shot performance on CIFAR-100, measuring prompt sensitivity, corruption robustness, and linear probe comparison.
 
 ---
 
